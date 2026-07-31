@@ -1,0 +1,3130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complexe Pilote</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* =====================================================================
+           DESIGN SYSTEM — "Complexe Pilote"
+           Display: Space Grotesk · Body: Inter · Data/mono: JetBrains Mono
+           Signature: violet "signal" accent + node-grid backdrop, used sparingly
+           ===================================================================== */
+        :root {
+            --bg-color: #f3f4fa;
+            --sidebar-bg: #ffffff;
+            --text-primary: #1a1d29;
+            --text-secondary: #6b7086;
+            --primary-blue: #6d5ef0;
+            --primary-blue-dark: #5646d6;
+            --secondary-blue: #6d5ef0;
+            --light-blue: #edeafe;
+            --border-color: #e3e4ee;
+            --card-bg: #ffffff;
+            --shadow: 0 2px 10px rgba(30, 34, 60, 0.06);
+            --shadow-md: 0 10px 30px rgba(30, 34, 60, 0.10);
+            --radius: 12px;
+            --transition-speed: 0.25s;
+            --ease: cubic-bezier(.4, 0, .2, 1);
+            --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+            --font-body: 'Inter', 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+            /* shared-component tokens (reused by both the member dashboard and the admin panel) */
+            --sc-panel: #ffffff;
+            --sc-panel-border: #e3e4ee;
+            --sc-text: #1a1d29;
+            --sc-text-dim: #6b7086;
+            --sc-input-bg: #f6f7fb;
+            --sc-hover: #f2f2fa;
+        }
+
+        body.dark-mode {
+            --bg-color: #0d0f16;
+            --sidebar-bg: #12141d;
+            --text-primary: #eef0f7;
+            --text-secondary: #8991a8;
+            --primary-blue: #8a7bff;
+            --secondary-blue: #8a7bff;
+            --light-blue: #1c1e2c;
+            --border-color: #262939;
+            --card-bg: #12141d;
+            --shadow: 0 2px 10px rgba(0,0,0,0.3);
+            --shadow-md: 0 14px 34px rgba(0,0,0,0.45);
+            --sc-panel: #12141d;
+            --sc-panel-border: #232637;
+            --sc-text: #eef0f7;
+            --sc-text-dim: #7d8299;
+            --sc-input-bg: #0d0f17;
+            --sc-hover: #161926;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            transition: background-color var(--transition-speed) var(--ease), color var(--transition-speed) var(--ease);
+        }
+
+        ::selection { background: var(--primary-blue); color: #fff; }
+
+        button, input, select, textarea {
+            font-family: var(--font-body);
+        }
+
+        button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+            outline: 2px solid var(--primary-blue);
+            outline-offset: 2px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 24px 18px;
+            transition: background-color var(--transition-speed) var(--ease);
+        }
+
+        .sidebar .logo {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            padding: 6px 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .sidebar .logo::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            background: linear-gradient(135deg, var(--primary-blue), #ff8a5c);
+            flex-shrink: 0;
+        }
+
+        .sidebar nav {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex-grow: 1;
+            margin-top: 22px;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            padding: 11px 12px;
+            text-align: left;
+            font-size: 0.92rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 9px;
+            transition: background var(--transition-speed) var(--ease), color var(--transition-speed) var(--ease), transform .15s var(--ease);
+        }
+
+        .nav-btn:hover {
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+            transform: translateX(2px);
+        }
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 6px 16px rgba(109, 94, 240, 0.35);
+        }
+
+        .theme-toggle {
+            margin-top: 14px;
+            padding: 11px;
+            background-color: var(--light-blue);
+            color: var(--primary-blue);
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background var(--transition-speed) var(--ease), transform .15s var(--ease);
+        }
+        .theme-toggle:hover { transform: translateY(-1px); }
+
+        .logout-btn {
+            margin-top: 8px;
+            padding: 11px;
+            background-color: transparent;
+            color: #e5555f;
+            border: 1px solid rgba(229, 85, 95, 0.3);
+            border-radius: 9px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: background var(--transition-speed) var(--ease);
+        }
+        .logout-btn:hover { background: rgba(229, 85, 95, 0.1); }
+
+        .main-content {
+            flex-grow: 1;
+            padding: 34px 40px;
+            overflow-y: auto;
+        }
+
+        .page-section {
+            display: none;
+            animation: fadeIn var(--transition-speed) var(--ease);
+        }
+
+        .page-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            margin-bottom: 22px;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .card, .stat-card {
+            background-color: var(--card-bg);
+            padding: 20px 22px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 15px;
+            transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+        }
+        .card:hover, .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        .stat-card {
+            position: relative;
+            overflow: hidden;
+        }
+        .stat-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--primary-blue), #ff8a5c);
+        }
+
+        .stat-card h3 {
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+        }
+
+        .stat-card p {
+            font-family: var(--font-display);
+            font-size: 2.1rem;
+            font-weight: 700;
+            margin-top: 10px;
+            color: var(--text-primary);
+        }
+
+        .input-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 22px;
+        }
+
+        .input-form input, .input-form select {
+            padding: 11px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background-color: var(--card-bg);
+            color: var(--text-primary);
+            flex-grow: 1;
+            font-size: 0.92rem;
+            transition: border-color .15s var(--ease);
+        }
+        .input-form input:focus, .input-form select:focus {
+            border-color: var(--primary-blue);
+            outline: none;
+        }
+
+        .btn-primary {
+            padding: 11px 22px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(109, 94, 240, 0.3);
+            transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+        }
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(109, 94, 240, 0.4); }
+        .btn-primary:active { transform: translateY(0); }
+
+        .kanban-board {
+            display: flex;
+            gap: 18px;
+            height: 60vh;
+        }
+
+        .kanban-column {
+            flex: 1;
+            background-color: var(--light-blue);
+            border-radius: var(--radius);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border-color);
+        }
+
+        .kanban-column h3 {
+            text-align: center;
+            margin-bottom: 12px;
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+
+        .kanban-items {
+            flex-grow: 1;
+            overflow-y: auto;
+            min-height: 50px;
+        }
+
+        .kanban-task {
+            background-color: var(--card-bg);
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            border-radius: 9px;
+            box-shadow: var(--shadow);
+            cursor: grab;
+            border: 1px solid var(--border-color);
+            font-size: 0.88rem;
+            transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+        }
+        .kanban-task:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+
+        .kanban-task:active {
+            cursor: grabbing;
+        }
+
+        .chatbot-container {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 1000;
+        }
+
+        .chatbot-toggle {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.88rem;
+            box-shadow: 0 10px 24px rgba(109, 94, 240, 0.4);
+            transition: transform .15s var(--ease);
+        }
+        .chatbot-toggle:hover { transform: translateY(-2px) scale(1.02); }
+
+        .chatbot-window {
+            width: 310px;
+            height: 400px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 12px;
+            transition: opacity var(--transition-speed) var(--ease);
+            overflow: hidden;
+        }
+
+        .chatbot-window.hidden {
+            display: none;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+            color: white;
+            padding: 13px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bot-msg, .user-msg {
+            padding: 9px 13px;
+            border-radius: 14px;
+            max-width: 80%;
+            font-size: 0.87rem;
+            line-height: 1.4;
+        }
+
+        .bot-msg {
+            background-color: var(--light-blue);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .user-msg {
+            background: linear-gradient(135deg, var(--primary-blue), var(--primary-blue-dark));
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-input {
+            display: flex;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .chat-input input {
+            flex-grow: 1;
+            border: none;
+            padding: 12px;
+            background-color: transparent;
+            color: var(--text-primary);
+            font-size: 0.88rem;
+        }
+        .chat-input input:focus { outline: none; }
+
+        .chat-input button {
+            background-color: transparent;
+            border: none;
+            color: var(--primary-blue);
+            font-weight: 600;
+            padding: 0 14px;
+            cursor: pointer;
+        }
+
+        /* ===================== AUTH LAYER STYLES ===================== */
+        #auth-screen {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: radial-gradient(circle at 15% 20%, #221c3d 0%, #0b0d16 45%, #08090f 100%);
+            gap: 40px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        /* signature node-grid backdrop, kept quiet and out of the way of content */
+        #auth-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 12% 30%, rgba(138, 123, 255, 0.16) 0, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(255, 138, 92, 0.12) 0, transparent 45%),
+                radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+            background-size: auto, auto, 26px 26px;
+            pointer-events: none;
+        }
+
+        #auth-screen.hidden { display: none; }
+
+        .auth-container-wrapper {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: row;
+            gap: 40px;
+            max-width: 1000px;
+            width: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .auth-container-wrapper {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+
+        .auth-card {
+            width: 100%;
+            max-width: 380px;
+            background: rgba(24, 21, 43, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            padding: 42px 34px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(138, 123, 255, 0.18);
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        .auth-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #8a7bff, #ff8a5c);
+        }
+
+        /* Clubs Presentation Styling */
+        .clubs-presentation-card {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(24, 21, 43, 0.72);
+            backdrop-filter: blur(10px);
+            border-radius: 18px;
+            padding: 42px 34px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.5);
+            border: 1px solid rgba(138, 123, 255, 0.18);
+            color: #f1f2fb;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        .clubs-presentation-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #ff8a5c, #8a7bff);
+        }
+
+        .clubs-presentation-card h2 {
+            font-family: var(--font-display);
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .clubs-presentation-card > p {
+            color: #a8ade0;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 22px;
+        }
+
+        .clubs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+            overflow-y: auto;
+            max-height: 350px;
+            padding-right: 5px;
+        }
+
+        .clubs-grid::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .clubs-grid::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.5); 
+            border-radius: 8px;
+        }
+        
+        .clubs-grid::-webkit-scrollbar-thumb {
+            background: #3a3d5c; 
+            border-radius: 8px;
+        }
+
+        .club-item {
+            background: rgba(10, 11, 20, 0.6);
+            border: 1px solid rgba(138, 123, 255, 0.15);
+            border-radius: 12px;
+            padding: 16px 10px;
+            text-align: center;
+            transition: transform .2s var(--ease), box-shadow .2s var(--ease), border-color .2s var(--ease);
+        }
+
+        .club-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 26px -6px rgba(138, 123, 255, 0.3);
+            border-color: #8a7bff;
+        }
+
+        .club-img {
+            width: 62px;
+            height: 62px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 2px solid #8a7bff;
+        }
+
+        .club-name {
+            color: #f1f2fb;
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .auth-card h1 {
+            font-family: var(--font-display);
+            color: #ffffff;
+            font-size: 27px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: -0.01em;
+        }
+
+        .auth-card p.auth-subtitle {
+            color: #a8ade0;
+            font-size: 14px;
+            margin-bottom: 26px;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .auth-form label {
+            color: #b7bce6;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-top: 10px;
+        }
+
+        .auth-form input, .auth-form select {
+            background: rgba(10, 11, 20, 0.7);
+            border: 1px solid rgba(138, 123, 255, 0.2);
+            border-radius: 9px;
+            padding: 13px 14px;
+            color: #f1f2fb;
+            font-size: 14px;
+            outline: none;
+            transition: border-color .15s var(--ease);
+        }
+        
+        .auth-form select {
+            appearance: none;
+        }
+
+        .auth-form select option {
+            background: #18152b;
+            color: #f1f2fb;
+        }
+
+        .auth-form input:focus, .auth-form select:focus { border-color: #8a7bff; }
+
+        .auth-form button {
+            margin-top: 22px;
+            background: linear-gradient(135deg, #8a7bff, #6d5ef0);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(138, 123, 255, 0.35);
+            transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+        }
+        .auth-form button:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(138, 123, 255, 0.45); }
+
+        .auth-error {
+            color: #ff8a8a;
+            font-size: 13px;
+            background: rgba(255,110,110,0.12);
+            padding: 10px 12px;
+            border-radius: 9px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .auth-success {
+            color: #6ee7a8;
+            font-size: 13px;
+            background: rgba(74,222,128,0.12);
+            padding: 10px 12px;
+            border-radius: 9px;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .auth-switch {
+            color: #8489b0;
+            font-size: 13.5px;
+            text-align: center;
+            margin-top: 22px;
+        }
+
+        .auth-switch a {
+            color: #a599ff;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        #app-loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #08090f;
+        }
+
+        #app-loading.hidden { display: none; }
+
+        .loader-spinner {
+            width: 42px;
+            height: 42px;
+            border: 4px solid #262939;
+            border-top-color: #8a7bff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .app-container.hidden { display: none; }
+
+        /* tiny, near-invisible admin entry point in the corner of the login screen */
+        #secret-admin-dot {
+            position: fixed;
+            bottom: 8px;
+            right: 8px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            opacity: 0.15;
+            z-index: 2000;
+            transition: opacity .2s var(--ease);
+        }
+        #secret-admin-dot:hover { opacity: 0.5; }
+
+        /* ===================== ADMIN PANEL STYLES (namespaced, does not touch existing theme) ===================== */
+        #admin-gate, #admin-login-screen {
+            position: relative;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: radial-gradient(circle at 20% 25%, #1a1030 0%, #07080c 55%, #050609 100%);
+            overflow: hidden;
+        }
+        #admin-gate::before, #admin-login-screen::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(rgba(255,255,255,0.045) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+        }
+        #admin-gate.active, #admin-login-screen.active { display: flex; }
+
+        .adm-card {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 380px;
+            background: rgba(19, 15, 31, 0.92);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(168, 130, 255, 0.18);
+            border-radius: 16px;
+            padding: 38px 32px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.6);
+            color: #e9e9f4;
+            overflow: hidden;
+        }
+        .adm-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #b794ff, #6d5ef0);
+        }
+        .adm-card h1 { font-family: var(--font-display); font-size: 23px; font-weight: 700; margin-bottom: 6px; color: #fff; }
+        .adm-card p.adm-subtitle { color: #9d94c2; font-size: 13px; margin-bottom: 24px; }
+        .adm-card input {
+            width: 100%;
+            background: #0a0810;
+            border: 1px solid rgba(168, 130, 255, 0.22);
+            border-radius: 9px;
+            padding: 13px 14px;
+            color: #e9e9f4;
+            font-size: 14px;
+            margin-bottom: 13px;
+            outline: none;
+            letter-spacing: 0.5px;
+            transition: border-color .15s var(--ease);
+        }
+        .adm-card input:focus { border-color: #b794ff; }
+        .adm-card label { display:block; color:#9d94c2; font-size:11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom:7px; }
+        .adm-card button.adm-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #8a6cf6, #5646d6);
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            padding: 13px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            box-shadow: 0 10px 24px rgba(138, 108, 246, 0.35);
+            transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+        }
+        .adm-card button.adm-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(138, 108, 246, 0.45); }
+        .adm-error {
+            display:none;
+            color:#ff8a8a;
+            background: rgba(255,110,110,0.12);
+            font-size:12.5px;
+            padding: 10px 12px;
+            border-radius: 9px;
+            margin-bottom: 12px;
+        }
+        .adm-back {
+            display:block;
+            text-align:center;
+            margin-top:20px;
+            color:#726c94;
+            font-size:12.5px;
+            cursor:pointer;
+            text-decoration: none;
+            transition: color .15s var(--ease);
+        }
+        .adm-back:hover { color: #b794ff; }
+
+        #admin-root {
+            display: none;
+            height: 100vh;
+            width: 100%;
+            background: #08090f;
+            color: #dcdfe8;
+            font-size: 14px;
+            /* the admin panel always opens dark, independent of the member site's own light/dark toggle */
+            --sc-panel: #12141d;
+            --sc-panel-border: #232637;
+            --sc-text: #eef0f7;
+            --sc-text-dim: #7d8299;
+            --sc-input-bg: #0d0f17;
+            --sc-hover: #161926;
+        }
+        #admin-root.active { display: flex; }
+
+        .adm-sidebar {
+            width: 248px;
+            flex-shrink: 0;
+            background: #0c0d15;
+            border-right: 1px solid #1c1e2c;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 14px;
+        }
+        .adm-logo {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 16px;
+            color: #fff;
+            padding: 8px 10px 22px 10px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            letter-spacing: -0.01em;
+        }
+        .adm-logo .dot { width:9px; height:9px; border-radius:3px; background: linear-gradient(135deg, #8a6cf6, #ff8a5c); display:inline-block; flex-shrink:0; }
+        .adm-nav { display: flex; flex-direction: column; gap: 3px; flex-grow: 1; overflow-y: auto; }
+        .adm-nav-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: none;
+            border: none;
+            color: #8b8fa8;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background .15s var(--ease), color .15s var(--ease), transform .15s var(--ease);
+        }
+        .adm-nav-btn:hover { background: #15172280; color: #fff; transform: translateX(2px); }
+        .adm-nav-btn.active { background: linear-gradient(135deg, rgba(138,108,246,0.25), rgba(138,108,246,0.08)); color: #b7a4ff; font-weight: 700; box-shadow: inset 2px 0 0 #8a6cf6; }
+        .adm-footer-btns { display:flex; flex-direction:column; gap:8px; margin-top: 10px; }
+        .adm-footer-btns button {
+            border: none; border-radius: 8px; padding: 10px; font-size: 12.5px; cursor: pointer; font-weight:600;
+            transition: transform .15s var(--ease), filter .15s var(--ease);
+        }
+        .adm-footer-btns button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+        #adm-theme-toggle { background:#161826; color:#c9cdda; }
+        #adm-exit-btn { background:#161826; color:#c9cdda; }
+        #adm-logout-btn { background: rgba(241, 99, 106, 0.12); color:#ff8a8a; }
+
+        .adm-main { flex-grow: 1; overflow-y: auto; padding: 28px 34px; }
+        .adm-topbar { display:flex; align-items:center; justify-content:space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
+        .adm-topbar h2 { font-family: var(--font-display); color:#fff; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; }
+        .adm-search-wrap { position: relative; flex-grow:1; max-width: 420px; }
+        .adm-search-wrap input {
+            width: 100%;
+            background: var(--sc-input-bg);
+            border: 1px solid var(--sc-panel-border);
+            border-radius: 9px;
+            padding: 10px 12px 10px 36px;
+            color: var(--sc-text);
+            font-size: 13.5px;
+            outline: none;
+            transition: border-color .15s var(--ease);
+        }
+        .adm-search-wrap input:focus { border-color: #8a6cf6; }
+        .adm-search-wrap::before {
+            content: "⌕";
+            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+            color: #6b7086; font-size: 17px;
+        }
+
+        .adm-section { display: none; animation: fadeIn .25s var(--ease); }
+        .adm-section.active { display: block; }
+
+        .adm-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .adm-stat-card {
+            position: relative;
+            overflow: hidden;
+            background: var(--sc-panel);
+            border: 1px solid var(--sc-panel-border);
+            border-radius: 12px;
+            padding: 18px;
+            transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+        }
+        .adm-stat-card:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(0,0,0,0.4); }
+        .adm-stat-card::before {
+            content: "";
+            position: absolute; top: 0; left: 0; width: 100%; height: 3px;
+            background: linear-gradient(90deg, #8a6cf6, #ff8a5c);
+        }
+        .adm-stat-card h4 { color: var(--sc-text-dim); font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 11px; }
+        .adm-stat-card .val { font-family: var(--font-display); color: var(--sc-text); font-size: 27px; font-weight: 700; }
+
+        .adm-panel {
+            background: var(--sc-panel);
+            border: 1px solid var(--sc-panel-border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 18px;
+        }
+        .adm-panel h3 { font-family: var(--font-display); color: var(--sc-text); font-size: 15px; font-weight: 700; margin-bottom: 15px; }
+
+        .adm-row-form { display:flex; gap:9px; flex-wrap: wrap; margin-bottom: 16px; }
+        .adm-row-form input, .adm-row-form select, .adm-row-form textarea {
+            background: var(--sc-input-bg); border: 1px solid var(--sc-panel-border); border-radius: 8px;
+            padding: 10px 12px; color: var(--sc-text); font-size: 13px; flex: 1; min-width: 120px;
+            transition: border-color .15s var(--ease);
+        }
+        .adm-row-form input:focus, .adm-row-form select:focus, .adm-row-form textarea:focus { border-color: #8a6cf6; outline: none; }
+        .adm-row-form textarea { resize: vertical; min-height: 40px; }
+        .adm-btn-sm {
+            background: linear-gradient(135deg, #8a6cf6, #5646d6); color:#fff; border:none; border-radius:8px;
+            padding: 10px 17px; font-size:13px; font-weight:700; cursor:pointer; white-space:nowrap;
+            transition: transform .15s var(--ease), filter .15s var(--ease);
+        }
+        .adm-btn-sm:hover { transform: translateY(-1px); filter: brightness(1.08); }
+        .adm-btn-sm.gray { background: #1c2030; color:#c9cdda; }
+        .adm-btn-sm.red { background: rgba(241, 99, 106, 0.16); color:#ff8a8a; }
+        .adm-btn-sm.green { background: rgba(52, 211, 153, 0.16); color:#4ade80; }
+
+        table.adm-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.adm-table th {
+            text-align:left; color:var(--sc-text-dim); font-weight:700; font-size:10.5px;
+            font-family: var(--font-mono);
+            text-transform: uppercase; letter-spacing: .06em;
+            padding: 9px 10px; border-bottom: 1px solid var(--sc-panel-border);
+        }
+        table.adm-table td { padding: 11px 10px; border-bottom: 1px solid var(--sc-panel-border); color:var(--sc-text); }
+        table.adm-table tr { transition: background .12s var(--ease); }
+        table.adm-table tr:hover td { background: var(--sc-hover); }
+
+        .adm-badge { padding: 4px 10px; border-radius: 20px; font-size: 10.5px; font-weight:700; display:inline-block; font-family: var(--font-mono); letter-spacing: .02em; }
+        .adm-badge.role-admin { background: rgba(183, 148, 255, 0.16); color:#c7b3ff; }
+        .adm-badge.role-member { background: rgba(138, 123, 255, 0.14); color:#9fb0ff; }
+        .adm-badge.status-active { background: rgba(52, 211, 153, 0.16); color:#4ade80; }
+        .adm-badge.status-suspended { background: rgba(241, 99, 106, 0.16); color:#ff8a8a; }
+        .adm-badge.pinned { background: rgba(245, 166, 35, 0.18); color:#f5c04d; }
+
+        .adm-kanban { display:flex; gap:14px; }
+        .adm-kanban-col { flex:1; background:var(--sc-panel); border:1px solid var(--sc-panel-border); border-radius:12px; padding:13px; min-width: 0; }
+        .adm-kanban-col h4 { color:var(--sc-text-dim); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:11px; text-align:center; font-family: var(--font-mono); }
+        .adm-kanban-items { min-height: 60px; display:flex; flex-direction:column; gap:8px; }
+        .adm-kanban-task {
+            background:var(--sc-input-bg); border:1px solid var(--sc-panel-border); border-radius:9px; padding:11px;
+            cursor: grab; font-size:12.5px;
+            transition: transform .15s var(--ease), box-shadow .15s var(--ease);
+        }
+        .adm-kanban-task:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,0,0,0.35); }
+        .adm-kanban-task .t-title { color:var(--sc-text); font-weight:600; margin-bottom:5px; }
+        .adm-kanban-task .t-meta { color:var(--sc-text-dim); font-size:11px; display:flex; justify-content:space-between; font-family: var(--font-mono); }
+        .adm-kanban-task .t-del { color:#ff8a8a; cursor:pointer; font-size:11px; }
+
+        .adm-messenger { display:flex; gap:16px; height: 65vh; }
+        .adm-user-list { width: 240px; flex-shrink:0; background:var(--sc-panel); border:1px solid var(--sc-panel-border); border-radius:12px; overflow-y:auto; }
+        .adm-user-list-item { padding: 12px 15px; cursor:pointer; border-bottom:1px solid var(--sc-panel-border); font-size:13px; transition: background .12s var(--ease); color: var(--sc-text); }
+        .adm-user-list-item:hover, .adm-user-list-item.active { background: rgba(138, 108, 246, 0.14); color:#fff; }
+        .adm-thread { flex-grow:1; background:var(--sc-panel); border:1px solid var(--sc-panel-border); border-radius:12px; display:flex; flex-direction:column; }
+        .adm-thread-msgs { flex-grow:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:9px; }
+        .adm-msg-bubble { max-width:70%; padding:9px 13px; border-radius:13px; font-size:13px; }
+        .adm-msg-bubble.mine { align-self:flex-end; background: linear-gradient(135deg, #8a6cf6, #5646d6); color:#fff; border-bottom-right-radius: 4px; }
+        .adm-msg-bubble.theirs { align-self:flex-start; background:var(--sc-hover); color:var(--sc-text); border-bottom-left-radius: 4px; }
+        .adm-thread-input { display:flex; border-top:1px solid var(--sc-panel-border); padding:11px; gap:8px; }
+        .adm-thread-input input { flex-grow:1; background:var(--sc-input-bg); border:1px solid var(--sc-panel-border); border-radius:8px; padding:10px 12px; color:var(--sc-text); }
+        .adm-thread-input input:focus { outline: none; border-color: #8a6cf6; }
+
+        .adm-empty { color:var(--sc-text-dim); font-size:13px; text-align:center; padding: 34px 0; }
+
+        .adm-gallery-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(160px,1fr)); gap:14px; }
+        .adm-gallery-item { background:var(--sc-panel); border:1px solid var(--sc-panel-border); border-radius:12px; overflow:hidden; transition: transform .18s var(--ease), box-shadow .18s var(--ease); }
+        .adm-gallery-item:hover { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(0,0,0,0.4); }
+        .adm-gallery-item img { width:100%; height:120px; object-fit:cover; display:block; }
+        .adm-gallery-item .g-body { padding:11px; }
+        .adm-gallery-item .g-actions { display:flex; gap:6px; margin-top:9px; }
+        .adm-gallery-item .g-actions button { flex:1; padding:7px; font-size:11.5px; }
+
+        .adm-search-results { margin-top: 14px; }
+        .adm-search-group h4 { color:#b7a4ff; font-size:11.5px; text-transform:uppercase; letter-spacing: .05em; margin: 15px 0 9px; font-family: var(--font-mono); }
+        .adm-search-result-row { padding:10px 13px; background:var(--sc-input-bg); border:1px solid var(--sc-panel-border); border-radius:8px; margin-bottom:7px; font-size:13px; transition: border-color .15s var(--ease); color: var(--sc-text); }
+        .adm-search-result-row:hover { border-color: #3a3358; }
+
+        body.adm-light #admin-root {
+            background:#f4f5fb; color:#1a1d29;
+            --sc-panel: #ffffff;
+            --sc-panel-border: #e7e8f2;
+            --sc-text: #1a1d29;
+            --sc-text-dim: #9095ab;
+            --sc-input-bg: #f6f7fb;
+            --sc-hover: #f4f4fb;
+        }
+        body.adm-light .adm-sidebar { background:#fff; border-color:#e7e8f2; }
+        body.adm-light .adm-nav-btn { color:#6b7086; }
+        body.adm-light .adm-nav-btn:hover { background:#eeecff; color:#1a1d29; }
+        body.adm-light .adm-nav-btn.active { background: linear-gradient(135deg, #ece8ff, #f7f2ff); color:#5646d6; box-shadow: inset 2px 0 0 #6d5ef0; }
+        body.adm-light .adm-topbar h2, body.adm-light .t-title { color:#1a1d29; }
+        body.adm-light #adm-theme-toggle, body.adm-light #adm-exit-btn { background:#f1f0fb; color:#4a4f66; }
+
+        @media (max-width: 900px) {
+            #admin-root { flex-direction: column; }
+            .adm-sidebar { width: 100%; flex-direction: row; overflow-x:auto; }
+            .adm-nav { flex-direction: row; }
+            .adm-kanban, .adm-messenger { flex-direction: column; height: auto; }
+            .adm-user-list { width: 100%; max-height: 160px; }
+        }
+</style>
+</head>
+<body>
+
+    <!-- ===================== APP LOADING SCREEN ===================== -->
+    <div id="app-loading">
+        <div class="loader-spinner"></div>
+    </div>
+
+    <!-- ===================== AUTH SCREEN (LOGIN / REGISTER) ===================== -->
+    <div id="auth-screen" class="hidden">
+        <div class="auth-container-wrapper">
+            
+            <!-- Clubs Presentation Card -->
+            <div class="clubs-presentation-card">
+                <h2>Complexe Clubs</h2>
+                <p>Discover and connect with student organizations.</p>
+                
+                <div class="clubs-grid">
+                    <div class="club-item">
+                        <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=100&q=80" alt="Tech Innovators" class="club-img">
+                        <div class="club-name">Tech Innovators</div>
+                    </div>
+                    <div class="club-item">
+                        <img src="https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=100&q=80" alt="Debate Team" class="club-img">
+                        <div class="club-name">Debate Team</div>
+                    </div>
+                    <div class="club-item">
+                        <img src="https://images.unsplash.com/photo-1526628953301-3e589a6a8b74?auto=format&fit=crop&w=100&q=80" alt="Data Science" class="club-img">
+                        <div class="club-name">Data Science</div>
+                    </div>
+                    <div class="club-item">
+                        <img src="https://images.unsplash.com/photo-1542626991-cbc4e32524cc?auto=format&fit=crop&w=100&q=80" alt="Creative Arts" class="club-img">
+                        <div class="club-name">Creative Arts</div>
+                    </div>
+                    <div class="club-item">
+                        <img src="https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=100&q=80" alt="Community Builders" class="club-img">
+                        <div class="club-name">Community Builders</div>
+                    </div>
+                    <div class="club-item">
+                        <img src="https://images.unsplash.com/photo-1579952363873-27f3bade9f55?auto=format&fit=crop&w=100&q=80" alt="Sports Committee" class="club-img">
+                        <div class="club-name">Sports Committee</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Card -->
+            <div id="login-card" class="auth-card">
+                <h1>Welcome back</h1>
+                <p class="auth-subtitle">Sign in to Complexe Pilote</p>
+                <form id="login-form" class="auth-form">
+                    <label>Email</label>
+                    <input type="email" id="login-email" required placeholder="you@example.com">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                    <div id="login-error" class="auth-error"></div>
+                    <button type="submit" id="login-submit">Sign In</button>
+                </form>
+                <p class="auth-switch">Don't have an account? <a id="show-register">Register</a></p>
+            </div>
+
+            <!-- Register Card -->
+            <div id="register-card" class="auth-card" style="display:none;">
+                <h1>Create account</h1>
+                <p class="auth-subtitle">Sign up to get started</p>
+                <form id="register-form" class="auth-form">
+                    <label>Email</label>
+                    <input type="email" id="register-email" required placeholder="you@example.com">
+                    <label>Select Club</label>
+                    <select id="register-club">
+                        <option value="">Loading clubs...</option>
+                    </select>
+                    <label>Password</label>
+                    <input type="password" id="register-password" required minlength="6" placeholder="••••••••">
+                    <label>Confirm Password</label>
+                    <input type="password" id="register-confirm-password" required minlength="6" placeholder="••••••••">
+                    <div id="register-error" class="auth-error"></div>
+                    <div id="register-success" class="auth-success"></div>
+                    <button type="submit" id="register-submit">Register</button>
+                </form>
+                <p class="auth-switch">Already have an account? <a id="show-login">Sign In</a></p>
+            </div>
+        </div>
+
+        <!-- Hidden admin entry point: a near-invisible dot, bottom-right corner -->
+        <button id="secret-admin-dot" title="" aria-label=""></button>
+    </div>
+
+    <!-- ===================== MAIN DASHBOARD ===================== -->
+    <div class="app-container hidden" id="dashboard-root">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">Complexe Pilote</div>
+            <nav>
+                <button class="nav-btn active" data-target="dashboard">Dashboard</button>
+                <button class="nav-btn" data-target="m-profile">My Profile</button>
+                <button class="nav-btn" data-target="m-clubs">Clubs</button>
+                <button class="nav-btn" data-target="m-rooms">Discussion Rooms</button>
+                <button class="nav-btn" data-target="m-gallery">Gallery</button>
+                <button class="nav-btn" data-target="m-activities">Activities</button>
+                <button class="nav-btn" data-target="m-announcements">Announcements</button>
+                <button class="nav-btn" data-target="m-tasks">My Tasks</button>
+                <button class="nav-btn" data-target="m-messages">Messages</button>
+                <button class="nav-btn" data-target="m-search">Search</button>
+                <button class="nav-btn" data-target="m-settings">Settings</button>
+                <button class="nav-btn" id="member-admin-link" data-target="m-settings" style="display:none; color:#8a6cf6; font-weight:700;">⚙ Admin Panel</button>
+            </nav>
+            <button id="theme-toggle" class="theme-toggle">Toggle Dark Mode</button>
+            <button id="logout-btn" class="logout-btn">Logout</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="page-section active">
+                <h2>Dashboard</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>My Club</h3>
+                        <p id="m-stat-club" style="font-size:1.3rem;">—</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Unread Messages</h3>
+                        <p id="m-stat-unread">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>My Pending Photos</h3>
+                        <p id="m-stat-pending-photos">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Upcoming Activities</h3>
+                        <p id="m-stat-activities">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Announcements For You</h3>
+                        <p id="m-stat-announcements">0</p>
+                    </div>
+                </div>
+                <div class="adm-panel">
+                    <h3>Recent Notifications</h3>
+                    <div id="m-dash-notifications"><div class="adm-empty">No notifications yet.</div></div>
+                </div>
+            </section>
+
+            <!-- My Profile -->
+            <section id="m-profile" class="page-section">
+                <h2>My Profile</h2>
+                <div class="adm-panel">
+                    <form class="adm-row-form" id="m-profile-form" style="flex-wrap:wrap;">
+                        <input type="text" id="m-profile-name" placeholder="Full name" style="flex-basis:100%;">
+                        <select id="m-profile-club" style="flex-basis:100%;">
+                            <option value="">No club selected</option>
+                        </select>
+                        <button type="submit" class="adm-btn-sm">Save Profile</button>
+                    </form>
+                    <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+                        <span class="adm-badge role-member" id="m-profile-role-badge">member</span>
+                        <span class="adm-badge status-active" id="m-profile-status-badge">active</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Clubs -->
+            <section id="m-clubs" class="page-section">
+                <h2>Clubs</h2>
+                <div class="adm-panel">
+                    <table class="adm-table">
+                        <thead><tr><th>Name</th><th>Description</th><th></th></tr></thead>
+                        <tbody id="m-clubs-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Discussion Rooms -->
+            <section id="m-rooms" class="page-section">
+                <h2>Discussion Rooms</h2>
+                <div class="adm-panel">
+                    <div class="adm-messenger">
+                        <div class="adm-user-list" id="m-room-list"></div>
+                        <div class="adm-thread">
+                            <div class="adm-thread-msgs" id="m-room-msgs"><div class="adm-empty">Select a room to view the conversation.</div></div>
+                            <form class="adm-thread-input" id="m-room-form">
+                                <input type="text" id="m-room-input" placeholder="Type a message..." disabled>
+                                <button type="submit" class="adm-btn-sm" id="m-room-send" disabled>Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Gallery -->
+            <section id="m-gallery" class="page-section">
+                <h2>Gallery</h2>
+                <div class="adm-panel">
+                    <h3>Upload a photo</h3>
+                    <form class="adm-row-form" id="m-gallery-form">
+                        <input type="text" id="m-gallery-url" placeholder="Image URL" required>
+                        <input type="text" id="m-gallery-caption" placeholder="Caption (optional)">
+                        <button type="submit" class="adm-btn-sm">Submit for Approval</button>
+                    </form>
+                    <p style="color:var(--sc-text-dim); font-size:12.5px;">Your photo stays pending until an admin approves it.</p>
+                </div>
+                <div class="adm-panel">
+                    <h3>My Uploads</h3>
+                    <div class="adm-gallery-grid" id="m-gallery-mine"></div>
+                </div>
+                <div class="adm-panel">
+                    <h3>Public Gallery</h3>
+                    <div class="adm-gallery-grid" id="m-gallery-public"></div>
+                </div>
+            </section>
+
+            <!-- Activities -->
+            <section id="m-activities" class="page-section">
+                <h2>Activities</h2>
+                <div class="adm-panel">
+                    <label style="display:flex; align-items:center; gap:8px; color:var(--sc-text-dim); font-size:13px; margin-bottom:12px;">
+                        <input type="checkbox" id="m-activities-mine-only" style="width:auto;"> Show only my club's activities
+                    </label>
+                    <table class="adm-table">
+                        <thead><tr><th>Title</th><th>Club</th><th>Date</th></tr></thead>
+                        <tbody id="m-activities-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Announcements -->
+            <section id="m-announcements" class="page-section">
+                <h2>Announcements</h2>
+                <div class="adm-panel">
+                    <div id="m-announcements-list"></div>
+                </div>
+            </section>
+
+            <!-- My Tasks (Kanban) -->
+            <section id="m-tasks" class="page-section">
+                <h2>My Tasks</h2>
+                <div class="adm-panel">
+                    <div class="adm-kanban">
+                        <div class="adm-kanban-col" data-status="todo"><h4>To Do</h4><div class="adm-kanban-items" id="m-kb-col-todo"></div></div>
+                        <div class="adm-kanban-col" data-status="progress"><h4>In Progress</h4><div class="adm-kanban-items" id="m-kb-col-progress"></div></div>
+                        <div class="adm-kanban-col" data-status="review"><h4>Review</h4><div class="adm-kanban-items" id="m-kb-col-review"></div></div>
+                        <div class="adm-kanban-col" data-status="done"><h4>Completed</h4><div class="adm-kanban-items" id="m-kb-col-done"></div></div>
+                    </div>
+                    <p style="color:var(--sc-text-dim); font-size:12.5px; margin-top:12px;">Drag a task to update its status. Admins assign new tasks from the admin panel.</p>
+                </div>
+            </section>
+
+            <!-- Messages -->
+            <section id="m-messages" class="page-section">
+                <h2>Messages</h2>
+                <div class="adm-panel">
+                    <div class="adm-messenger">
+                        <div class="adm-user-list" id="m-msg-admin-list"></div>
+                        <div class="adm-thread">
+                            <div class="adm-thread-msgs" id="m-msg-thread-msgs"><div class="adm-empty">Select an admin to start the conversation.</div></div>
+                            <form class="adm-thread-input" id="m-msg-thread-form">
+                                <input type="text" id="m-msg-thread-input" placeholder="Type a message..." disabled>
+                                <button type="submit" class="adm-btn-sm" id="m-msg-thread-send" disabled>Send</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Search -->
+            <section id="m-search" class="page-section">
+                <h2>Search</h2>
+                <div class="adm-panel">
+                    <div class="adm-row-form">
+                        <input type="text" id="m-search-input" placeholder="Search clubs, activities, announcements, my rooms...">
+                        <button class="adm-btn-sm" id="m-search-btn">Search</button>
+                    </div>
+                    <div class="adm-search-results" id="m-search-results"></div>
+                </div>
+            </section>
+
+            <!-- Settings -->
+            <section id="m-settings" class="page-section">
+                <h2>Settings</h2>
+                <div class="card">
+                    <h3>Appearance</h3>
+                    <p>Use the "Toggle Dark Mode" button in the sidebar to switch themes.</p>
+                </div>
+                <div class="adm-panel">
+                    <h3>Notifications</h3>
+                    <button class="adm-btn-sm gray" id="m-mark-all-read" style="margin-bottom:12px;">Mark all as read</button>
+                    <div id="m-settings-notifications"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Chatbot -->
+        <div class="chatbot-container">
+            <button id="chatbot-toggle" class="chatbot-toggle">💬 Chat Help</button>
+            <div id="chatbot-window" class="chatbot-window hidden">
+                <div class="chat-header">Complexe Pilote Assistant</div>
+                <div id="chat-messages" class="chat-messages">
+                    <div class="bot-msg">Hello! How can I help you manage your projects?</div>
+                </div>
+                <form id="chat-form" class="chat-input">
+                    <input type="text" id="chat-input" placeholder="Type a message..." required>
+                    <button type="submit">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== HIDDEN ADMIN ACCESS-CODE GATE ===================== -->
+    <div id="admin-gate">
+        <div class="adm-card">
+            <h1>Admin Access</h1>
+            <p class="adm-subtitle">Enter the access code to continue.</p>
+            <div id="gate-error" class="adm-error"></div>
+            <label>Access code</label>
+            <input type="password" id="gate-code" placeholder="••••••••" autocomplete="off">
+            <button class="adm-btn" id="gate-submit">Continue</button>
+            <a class="adm-back" id="gate-cancel">← Back to site</a>
+        </div>
+    </div>
+
+    <!-- ===================== ADMIN LOGIN (email/password, after code) ===================== -->
+    <div id="admin-login-screen">
+        <div class="adm-card">
+            <h1>Admin Sign In</h1>
+            <p class="adm-subtitle">Sign in with your administrator account.</p>
+            <div id="admin-login-error" class="adm-error"></div>
+            <label>Email</label>
+            <input type="email" id="admin-login-email" placeholder="admin@example.com">
+            <label>Password</label>
+            <input type="password" id="admin-login-password" placeholder="••••••••">
+            <button class="adm-btn" id="admin-login-submit">Sign In</button>
+            <a class="adm-back" id="admin-login-cancel">← Back to site</a>
+        </div>
+    </div>
+
+    <!-- ===================== ADMIN DASHBOARD ===================== -->
+    <div id="admin-root">
+        <aside class="adm-sidebar">
+            <div class="adm-logo"><span class="dot"></span> Admin Panel</div>
+            <nav class="adm-nav">
+                <button class="adm-nav-btn active" data-adm="adm-dashboard">Dashboard</button>
+                <button class="adm-nav-btn" data-adm="adm-members">Members</button>
+                <button class="adm-nav-btn" data-adm="adm-messages">Messages</button>
+                <button class="adm-nav-btn" data-adm="adm-clubs">Clubs</button>
+                <button class="adm-nav-btn" data-adm="adm-rooms">Discussion Rooms</button>
+                <button class="adm-nav-btn" data-adm="adm-gallery">Gallery Approval</button>
+                <button class="adm-nav-btn" data-adm="adm-activities">Activities</button>
+                <button class="adm-nav-btn" data-adm="adm-announcements">Announcements</button>
+                <button class="adm-nav-btn" data-adm="adm-kanban">Kanban Board</button>
+                <button class="adm-nav-btn" data-adm="adm-search">Search</button>
+                <button class="adm-nav-btn" data-adm="adm-settings">Settings</button>
+            </nav>
+            <div class="adm-footer-btns">
+                <button id="adm-theme-toggle">Toggle Light Mode</button>
+                <button id="adm-exit-btn">Exit to Site</button>
+                <button id="adm-logout-btn">Logout</button>
+            </div>
+        </aside>
+
+        <main class="adm-main">
+            <div class="adm-topbar">
+                <h2 id="adm-page-title">Dashboard</h2>
+                <div class="adm-search-wrap">
+                    <input type="text" id="adm-quick-search" placeholder="Quick search everything...">
+                </div>
+            </div>
+
+            <!-- DASHBOARD -->
+            <section id="adm-dashboard" class="adm-section active">
+                <div class="adm-stats-grid">
+                    <div class="adm-stat-card"><h4>Total Members</h4><div class="val" id="adm-stat-members">0</div></div>
+                    <div class="adm-stat-card"><h4>Total Clubs</h4><div class="val" id="adm-stat-clubs">0</div></div>
+                    <div class="adm-stat-card"><h4>Pending Photo Approvals</h4><div class="val" id="adm-stat-pending-photos">0</div></div>
+                    <div class="adm-stat-card"><h4>Total Announcements</h4><div class="val" id="adm-stat-announcements">0</div></div>
+                    <div class="adm-stat-card"><h4>Active Discussion Rooms</h4><div class="val" id="adm-stat-rooms">0</div></div>
+                    <div class="adm-stat-card"><h4>Upcoming Activities</h4><div class="val" id="adm-stat-activities">0</div></div>
+                </div>
+                <div class="adm-panel">
+                    <h3>Welcome</h3>
+                    <p style="color:#9aa0ac;">Use the sidebar to manage members, clubs, discussion rooms, the gallery, announcements, activities and the task board. All actions are protected by Supabase Row Level Security — only accounts with the admin role can read or write here.</p>
+                </div>
+            </section>
+
+            <!-- MEMBERS -->
+            <section id="adm-members" class="adm-section">
+                <div class="adm-panel">
+                    <h3>All Members</h3>
+                    <div class="adm-row-form">
+                        <input type="text" id="mem-search" placeholder="Search by name or email...">
+                    </div>
+                    <div style="overflow-x:auto;">
+                    <table class="adm-table">
+                        <thead><tr><th>Name</th><th>Email</th><th>Club</th><th>Joined</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="mem-table-body"></tbody>
+                    </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MESSAGES -->
+            <section id="adm-messages" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Direct Messages</h3>
+                    <div class="adm-row-form">
+                        <input type="text" id="msg-user-search" placeholder="Search a member to message...">
+                    </div>
+                    <div class="adm-messenger">
+                        <div class="adm-user-list" id="msg-user-list"></div>
+                        <div class="adm-thread">
+                            <div class="adm-thread-msgs" id="msg-thread-msgs"><div class="adm-empty">Select a member to view the conversation.</div></div>
+                            <form class="adm-thread-input" id="msg-thread-form">
+                                <input type="text" id="msg-thread-input" placeholder="Type a message..." disabled>
+                                <button type="submit" class="adm-btn-sm" id="msg-thread-send" disabled>Send</button>
+                                <button type="button" class="adm-btn-sm red" id="msg-thread-delete" disabled>Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CLUBS -->
+            <section id="adm-clubs" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Clubs</h3>
+                    <form class="adm-row-form" id="club-form">
+                        <input type="text" id="club-name" placeholder="Club name" required>
+                        <input type="text" id="club-desc" placeholder="Description">
+                        <button type="submit" class="adm-btn-sm">Add Club</button>
+                    </form>
+                    <table class="adm-table">
+                        <thead><tr><th>Name</th><th>Description</th><th>Created</th><th>Actions</th></tr></thead>
+                        <tbody id="club-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- DISCUSSION ROOMS -->
+            <section id="adm-rooms" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Discussion Rooms (Salons)</h3>
+                    <form class="adm-row-form" id="room-form">
+                        <select id="room-club"></select>
+                        <input type="text" id="room-name" placeholder="Room name (e.g. General)" required>
+                        <input type="text" id="room-desc" placeholder="Description">
+                        <button type="submit" class="adm-btn-sm">Add Room</button>
+                    </form>
+                    <div id="rooms-by-club"></div>
+                </div>
+            </section>
+
+            <!-- GALLERY APPROVAL -->
+            <section id="adm-gallery" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Pending Approval</h3>
+                    <div class="adm-gallery-grid" id="gallery-pending-grid"></div>
+                </div>
+                <div class="adm-panel">
+                    <h3>Approved Photos</h3>
+                    <div class="adm-gallery-grid" id="gallery-approved-grid"></div>
+                </div>
+            </section>
+
+            <!-- ACTIVITIES -->
+            <section id="adm-activities" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Activities</h3>
+                    <form class="adm-row-form" id="activity-form">
+                        <input type="text" id="activity-title" placeholder="Activity title" required>
+                        <select id="activity-club"></select>
+                        <input type="date" id="activity-date">
+                        <input type="text" id="activity-desc" placeholder="Description">
+                        <button type="submit" class="adm-btn-sm">Add Activity</button>
+                    </form>
+                    <table class="adm-table">
+                        <thead><tr><th>Title</th><th>Club</th><th>Date</th><th>Actions</th></tr></thead>
+                        <tbody id="activity-table-body"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ANNOUNCEMENTS -->
+            <section id="adm-announcements" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Announcements</h3>
+                    <form class="adm-row-form" id="announcement-form" style="flex-wrap:wrap;">
+                        <input type="text" id="ann-title" placeholder="Title" required style="flex-basis:100%;">
+                        <textarea id="ann-content" placeholder="Content" style="flex-basis:100%;"></textarea>
+                        <select id="ann-target">
+                            <option value="everyone">Everyone</option>
+                            <option value="club">Specific club</option>
+                        </select>
+                        <select id="ann-club" style="display:none;"></select>
+                        <label style="display:flex;align-items:center;gap:6px;color:#9aa0ac;font-size:13px;">
+                            <input type="checkbox" id="ann-pinned" style="width:auto;flex:none;"> Pin
+                        </label>
+                        <button type="submit" class="adm-btn-sm">Post Announcement</button>
+                    </form>
+                    <div id="announcement-list"></div>
+                </div>
+            </section>
+
+            <!-- KANBAN -->
+            <section id="adm-kanban" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Task Board</h3>
+                    <form class="adm-row-form" id="kanban-form">
+                        <input type="text" id="kb-title" placeholder="Task title" required>
+                        <select id="kb-assignee"></select>
+                        <input type="date" id="kb-deadline">
+                        <button type="submit" class="adm-btn-sm">Add Task</button>
+                    </form>
+                    <div class="adm-kanban">
+                        <div class="adm-kanban-col" data-status="todo"><h4>To Do</h4><div class="adm-kanban-items" id="kb-col-todo"></div></div>
+                        <div class="adm-kanban-col" data-status="progress"><h4>In Progress</h4><div class="adm-kanban-items" id="kb-col-progress"></div></div>
+                        <div class="adm-kanban-col" data-status="review"><h4>Review</h4><div class="adm-kanban-items" id="kb-col-review"></div></div>
+                        <div class="adm-kanban-col" data-status="done"><h4>Completed</h4><div class="adm-kanban-items" id="kb-col-done"></div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEARCH -->
+            <section id="adm-search" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Global Search</h3>
+                    <div class="adm-row-form">
+                        <input type="text" id="global-search-input" placeholder="Search members, clubs, activities, announcements, rooms...">
+                        <button class="adm-btn-sm" id="global-search-btn">Search</button>
+                    </div>
+                    <div class="adm-search-results" id="global-search-results"></div>
+                </div>
+            </section>
+
+            <!-- SETTINGS -->
+            <section id="adm-settings" class="adm-section">
+                <div class="adm-panel">
+                    <h3>Admin Settings</h3>
+                    <p style="color:#9aa0ac; margin-bottom:12px;">Signed in as <strong id="adm-current-email" style="color:#fff;"></strong></p>
+                    <p style="color:#9aa0ac; font-size:13px;">Access-code and role checks are enforced both client-side and via Supabase Row Level Security policies, so even a stolen link cannot expose member data without a valid admin session.</p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // =====================================================================
+        // SUPABASE CONFIGURATION
+        // =====================================================================
+        const SUPABASE_URL = "https://tjbclqahocoezoytnztn.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_jbpa7RWGwKbgST9Fzs2elA_rLnfSO1z";
+
+        // Change this before deploying. This is only a first "is a human trying?" gate;
+        // the real security boundary is the admin-role check + Supabase RLS.
+        const ADMIN_ACCESS_CODE = "CSC-2026-ADMIN";
+
+        const { createClient } = supabase;
+        const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+            auth: {
+                persistSession: true,
+                autoRefreshToken: true,
+                detectSessionInUrl: true
+            }
+        });
+
+        // DOM refs - auth
+        const appLoading = document.getElementById('app-loading');
+        const authScreen = document.getElementById('auth-screen');
+        const dashboardRoot = document.getElementById('dashboard-root');
+
+        const loginCard = document.getElementById('login-card');
+        const registerCard = document.getElementById('register-card');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginError = document.getElementById('login-error');
+        const registerError = document.getElementById('register-error');
+        const registerSuccess = document.getElementById('register-success');
+        const showRegister = document.getElementById('show-register');
+        const showLogin = document.getElementById('show-login');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        // DOM refs - admin gate/login/root
+        const adminGate = document.getElementById('admin-gate');
+        const adminLoginScreen = document.getElementById('admin-login-screen');
+        const adminRoot = document.getElementById('admin-root');
+        let inAdminFlow = false; 
+        let cameFromLoggedInMember = false; 
+
+        // Global clubs fetch for Register Screen Dropdown & Member Fallback
+        let globalClubs = [];
+        async function fetchGlobalClubs() {
+            let { data } = await sb.from('clubs').select('*').order('name');
+            // Generate fallback default clubs for selection UI if DB is empty
+            if (!data || data.length === 0) {
+                data = [
+                    { id: 'gen-1', name: 'Tech Innovators', description: 'Tech and coding club' },
+                    { id: 'gen-2', name: 'Debate Team', description: 'Discuss and debate' },
+                    { id: 'gen-3', name: 'Data Science', description: 'AI and Data' },
+                    { id: 'gen-4', name: 'Creative Arts', description: 'Art, music, and design' },
+                    { id: 'gen-5', name: 'Community Builders', description: 'Volunteering' },
+                    { id: 'gen-6', name: 'Sports Committee', description: 'Athletics and sports' }
+                ];
+            }
+            globalClubs = data;
+            const regClub = document.getElementById('register-club');
+            if (regClub) {
+                regClub.innerHTML = '<option value="">Select a club...</option>' +
+                    data.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            }
+        }
+
+        function hideAllScreens() {
+            appLoading.classList.add('hidden');
+            authScreen.classList.add('hidden');
+            dashboardRoot.classList.add('hidden');
+            adminGate.classList.remove('active');
+            adminLoginScreen.classList.remove('active');
+            adminRoot.classList.remove('active');
+        }
+
+        function showAuthScreen() {
+            hideAllScreens();
+            authScreen.classList.remove('hidden');
+        }
+
+        function showDashboard() {
+            hideAllScreens();
+            dashboardRoot.classList.remove('hidden');
+            initDashboard();
+        }
+
+        function showAdminGate() {
+            hideAllScreens();
+            inAdminFlow = true;
+            adminGate.classList.add('active');
+            document.getElementById('gate-code').value = '';
+            document.getElementById('gate-error').style.display = 'none';
+        }
+
+        function showAdminLoginScreen() {
+            hideAllScreens();
+            adminLoginScreen.classList.add('active');
+        }
+
+        async function showAdminRoot() {
+            hideAllScreens();
+            adminRoot.classList.add('active');
+            await initAdminDashboard();
+        }
+
+        showRegister.addEventListener('click', () => {
+            loginCard.style.display = 'none';
+            registerCard.style.display = 'block';
+        });
+
+        showLogin.addEventListener('click', () => {
+            registerCard.style.display = 'none';
+            loginCard.style.display = 'block';
+        });
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            loginError.style.display = 'none';
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+                loginError.textContent = error.message;
+                loginError.style.display = 'block';
+                return;
+            }
+            showDashboard();
+        });
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            registerError.style.display = 'none';
+            registerSuccess.style.display = 'none';
+
+            const email = document.getElementById('register-email').value;
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            const clubId = document.getElementById('register-club').value;
+
+            if (password !== confirmPassword) {
+                registerError.textContent = 'Passwords do not match';
+                registerError.style.display = 'block';
+                return;
+            }
+
+            const { data, error } = await sb.auth.signUp({ email, password });
+            if (error) {
+                registerError.textContent = error.message;
+                registerError.style.display = 'block';
+                return;
+            }
+
+            if (data.session) {
+                // Keep the generated UI in perfect sync initially
+                if (clubId) {
+                    if (!clubId.startsWith('gen-')) {
+                        await sb.from('profiles').update({ club_id: clubId }).eq('id', data.session.user.id);
+                    } else {
+                        window.tempMockClubId = clubId;
+                    }
+                }
+                showDashboard();
+            } else {
+                registerSuccess.textContent = 'Check your email to confirm your account, then log in.';
+                registerSuccess.style.display = 'block';
+            }
+        });
+
+        logoutBtn.addEventListener('click', async () => {
+            await sb.auth.signOut();
+            showAuthScreen();
+        });
+
+        sb.auth.onAuthStateChange((_event, session) => {
+            if (inAdminFlow) return; 
+            if (session) {
+                showDashboard();
+            } else {
+                showAuthScreen();
+            }
+        });
+
+        (async function initAuth() {
+            await fetchGlobalClubs();
+            const { data: { session } } = await sb.auth.getSession();
+            if (session) {
+                showDashboard();
+            } else {
+                showAuthScreen();
+            }
+        })();
+
+        // =====================================================================
+        // HIDDEN ADMIN ENTRY POINTS
+        // =====================================================================
+        document.getElementById('secret-admin-dot').addEventListener('click', () => {
+            showAdminGate();
+        });
+
+        if (window.location.hash === '#admin-panel') {
+            setTimeout(() => showAdminGate(), 300);
+        }
+
+        document.getElementById('gate-cancel').addEventListener('click', () => {
+            inAdminFlow = false;
+            cameFromLoggedInMember = false;
+            sb.auth.getSession().then(({ data: { session } }) => {
+                session ? showDashboard() : showAuthScreen();
+            });
+        });
+
+        document.getElementById('gate-submit').addEventListener('click', async () => {
+            const code = document.getElementById('gate-code').value;
+            const err = document.getElementById('gate-error');
+            if (code !== ADMIN_ACCESS_CODE) {
+                err.textContent = 'Incorrect access code.';
+                err.style.display = 'block';
+                return;
+            }
+
+            if (cameFromLoggedInMember) {
+                const { data: { user } } = await sb.auth.getUser();
+                if (user) {
+                    const { data: profile } = await sb.from('profiles').select('role, status').eq('id', user.id).single();
+                    if (profile && profile.role === 'admin' && profile.status !== 'suspended') {
+                        await showAdminRoot();
+                        return;
+                    }
+                }
+                err.textContent = 'This account no longer has admin access.';
+                err.style.display = 'block';
+                cameFromLoggedInMember = false;
+                return;
+            }
+
+            showAdminLoginScreen();
+        });
+
+        document.getElementById('admin-login-cancel').addEventListener('click', () => {
+            inAdminFlow = false;
+            cameFromLoggedInMember = false;
+            sb.auth.getSession().then(({ data: { session } }) => {
+                session ? showDashboard() : showAuthScreen();
+            });
+        });
+
+        document.getElementById('admin-login-submit').addEventListener('click', async () => {
+            const email = document.getElementById('admin-login-email').value;
+            const password = document.getElementById('admin-login-password').value;
+            const err = document.getElementById('admin-login-error');
+            err.style.display = 'none';
+
+            if (!email || !password) {
+                err.textContent = 'Please enter your email and password.';
+                err.style.display = 'block';
+                return;
+            }
+
+            const { data, error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+                err.textContent = error.message;
+                err.style.display = 'block';
+                return;
+            }
+
+            const { data: profile, error: profErr } = await sb
+                .from('profiles')
+                .select('role, status, full_name, email')
+                .eq('id', data.user.id)
+                .single();
+
+            if (profErr || !profile || profile.role !== 'admin') {
+                err.textContent = 'This account does not have admin access.';
+                err.style.display = 'block';
+                await sb.auth.signOut();
+                return;
+            }
+
+            if (profile.status === 'suspended') {
+                err.textContent = 'This admin account is suspended.';
+                err.style.display = 'block';
+                await sb.auth.signOut();
+                return;
+            }
+
+            document.getElementById('adm-current-email').textContent = profile.email || email;
+            await showAdminRoot();
+        });
+
+        document.getElementById('adm-exit-btn').addEventListener('click', async () => {
+            inAdminFlow = false;
+            cameFromLoggedInMember = false;
+            const { data: { session } } = await sb.auth.getSession();
+            session ? showDashboard() : showAuthScreen();
+        });
+
+        document.getElementById('adm-logout-btn').addEventListener('click', async () => {
+            await sb.auth.signOut();
+            inAdminFlow = false;
+            cameFromLoggedInMember = false;
+            showAuthScreen();
+        });
+
+        document.getElementById('adm-theme-toggle').addEventListener('click', () => {
+            document.body.classList.toggle('adm-light');
+            const btn = document.getElementById('adm-theme-toggle');
+            btn.textContent = document.body.classList.contains('adm-light') ? 'Toggle Dark Mode' : 'Toggle Light Mode';
+        });
+
+        // =====================================================================
+        // MEMBER DASHBOARD LOGIC 
+        // =====================================================================
+        let dashboardInitialized = false;
+        let memberCurrentUser = null;
+        let memberProfile = null;
+        let memberClubsCache = [];
+        let memberAdminsCache = [];
+        let selectedRoomId = null;
+        let selectedMsgAdminId = null;
+
+        async function initDashboard() {
+            if (dashboardInitialized) return;
+            dashboardInitialized = true;
+
+            setupNavigation();
+            setupThemeToggle();
+            setupChatbot();
+
+            const { data: { user } } = await sb.auth.getUser();
+            memberCurrentUser = user;
+
+            const { data: profile } = await sb.from('profiles').select('*').eq('id', user.id).single();
+            memberProfile = profile || { id: user.id };
+            
+            // Reapply mock club selection if set during registration
+            if (window.tempMockClubId) {
+                memberProfile.club_id = window.tempMockClubId;
+                window.tempMockClubId = null;
+            }
+
+            const { data: clubs } = await sb.from('clubs').select('*').order('name');
+            memberClubsCache = (clubs && clubs.length > 0) ? clubs : globalClubs;
+
+            const { data: admins } = await sb.from('profiles').select('*').eq('role', 'admin');
+            memberAdminsCache = admins || [];
+
+            if (memberProfile.role === 'admin') {
+                document.getElementById('member-admin-link').style.display = 'block';
+            }
+
+            await loadMemberProfileSection();
+            await loadMemberClubsSection();
+            await loadMemberRoomsSection();
+            await loadMemberGallerySection();
+            await loadMemberActivitiesSection();
+            await loadMemberAnnouncementsSection();
+            await loadMemberKanbanSection();
+            await loadMemberMessagesSection();
+            await loadMemberDashboardStats();
+            setupMemberForms();
+        }
+
+        // Shared function to update active club everywhere at once
+        async function joinClub(clubId) {
+            memberProfile.club_id = clubId || null;
+            
+            // Only push to DB if it's a real DB record, otherwise keep it synced via UI state (the mock)
+            if (clubId && !clubId.startsWith('gen-')) {
+                await sb.from('profiles').update({ club_id: clubId }).eq('id', memberCurrentUser.id);
+            }
+            
+            await loadMemberProfileSection();
+            await loadMemberClubsSection();
+            await loadMemberRoomsSection();
+            await loadMemberActivitiesSection();
+            await loadMemberDashboardStats();
+        }
+
+        function clubNameForMember(id) {
+            const c = memberClubsCache.find(c => c.id === id);
+            return c ? c.name : null;
+        }
+
+        async function loadMemberDashboardStats() {
+            document.getElementById('m-stat-club').textContent = clubNameForMember(memberProfile.club_id) || 'Not set';
+
+            const { count: unread } = await sb.from('direct_messages').select('*', { count: 'exact', head: true })
+                .eq('recipient_id', memberCurrentUser.id).eq('read', false);
+            document.getElementById('m-stat-unread').textContent = unread ?? 0;
+
+            const { count: pendingPhotos } = await sb.from('gallery_photos').select('*', { count: 'exact', head: true })
+                .eq('uploader_id', memberCurrentUser.id).eq('status', 'pending');
+            document.getElementById('m-stat-pending-photos').textContent = pendingPhotos ?? 0;
+
+            const { count: activityCount } = await sb.from('activities').select('*', { count: 'exact', head: true })
+                .gte('activity_date', new Date().toISOString().slice(0, 10));
+            document.getElementById('m-stat-activities').textContent = activityCount ?? 0;
+
+            const { data: anns } = await sb.from('announcements').select('*');
+            const relevant = (anns || []).filter(a => a.target === 'everyone' || a.club_id === memberProfile.club_id);
+            document.getElementById('m-stat-announcements').textContent = relevant.length;
+
+            const { data: notifs } = await sb.from('notifications').select('*').eq('user_id', memberCurrentUser.id)
+                .order('created_at', { ascending: false }).limit(5);
+            const box = document.getElementById('m-dash-notifications');
+            box.innerHTML = '';
+            if (!notifs || !notifs.length) {
+                box.innerHTML = '<div class="adm-empty">No notifications yet.</div>';
+            } else {
+                notifs.forEach(n => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-search-result-row';
+                    div.style.opacity = n.read ? '0.6' : '1';
+                    div.textContent = n.content;
+                    box.appendChild(div);
+                });
+            }
+        }
+
+        // ---------- MY PROFILE ----------
+        async function loadMemberProfileSection() {
+            document.getElementById('m-profile-name').value = memberProfile.full_name || '';
+            const clubSelect = document.getElementById('m-profile-club');
+            
+            // Populate exactly with synchronized global clubs cache
+            clubSelect.innerHTML = '<option value="">No club selected</option>' +
+                memberClubsCache.map(c => `<option value="${c.id}" ${c.id === memberProfile.club_id ? 'selected' : ''}>${c.name}</option>`).join('');
+
+            const roleBadge = document.getElementById('m-profile-role-badge');
+            roleBadge.textContent = memberProfile.role || 'member';
+            roleBadge.className = 'adm-badge role-' + (memberProfile.role || 'member');
+
+            const statusBadge = document.getElementById('m-profile-status-badge');
+            statusBadge.textContent = memberProfile.status || 'active';
+            statusBadge.className = 'adm-badge status-' + (memberProfile.status || 'active');
+        }
+
+        // ---------- CLUBS ----------
+        async function loadMemberClubsSection() {
+            const body = document.getElementById('m-clubs-table-body');
+            body.innerHTML = '';
+            if (!memberClubsCache.length) {
+                body.innerHTML = '<tr><td colspan="3" class="adm-empty">No clubs yet.</td></tr>';
+                return;
+            }
+            memberClubsCache.forEach(c => {
+                const tr = document.createElement('tr');
+                const isMine = c.id === memberProfile.club_id;
+                tr.innerHTML = `
+                    <td>${c.name}</td>
+                    <td>${c.description || '—'}</td>
+                    <td>${isMine ? '<span class="adm-badge role-admin">My Club</span>' : `<button class="adm-btn-sm gray" data-id="${c.id}">Join</button>`}</td>
+                `;
+                body.appendChild(tr);
+            });
+            body.querySelectorAll('button[data-id]').forEach(btn => {
+                btn.onclick = () => joinClub(btn.dataset.id);
+            });
+        }
+
+        // ---------- DISCUSSION ROOMS ----------
+        async function loadMemberRoomsSection() {
+            const { data: rooms } = await sb.from('discussion_rooms').select('*').order('created_at');
+            const list = document.getElementById('m-room-list');
+            list.innerHTML = '';
+
+            // 1. Strict filtering: Only display discussion rooms matched to the selected club profile
+            if (!memberProfile.club_id) {
+                list.innerHTML = '<div class="adm-empty">Join a club to see its discussion rooms.</div>';
+                document.getElementById('m-room-msgs').innerHTML = '<div class="adm-empty">Select a room to view the conversation.</div>';
+                return;
+            }
+
+            const clubRooms = (rooms || []).filter(r => r.club_id === memberProfile.club_id);
+
+            // 2. Mock state handler: Generate a localized room specifically for the UI flow if DB doesn't have it
+            if (memberProfile.club_id && !clubRooms.length) {
+                clubRooms.push({ id: 'mock-room', club_id: memberProfile.club_id, name: 'General', description: 'Main chat' });
+            }
+
+            clubRooms.forEach(r => {
+                const div = document.createElement('div');
+                div.className = 'adm-user-list-item' + (r.id === selectedRoomId ? ' active' : '');
+                div.textContent = r.name;
+                div.onclick = () => {
+                    selectedRoomId = r.id;
+                    loadMemberRoomsSection();
+                    loadRoomThread(r.id);
+                };
+                list.appendChild(div);
+            });
+
+            // Resets thread view if room selection is nullified
+            if (selectedRoomId && !clubRooms.find(r => r.id === selectedRoomId)) {
+                selectedRoomId = null;
+                document.getElementById('m-room-msgs').innerHTML = '<div class="adm-empty">Select a room to view the conversation.</div>';
+                document.getElementById('m-room-input').disabled = true;
+                document.getElementById('m-room-send').disabled = true;
+            }
+        }
+
+        async function loadRoomThread(roomId) {
+            // Mock handler
+            if (roomId === 'mock-room') {
+                const box = document.getElementById('m-room-msgs');
+                box.innerHTML = '<div class="adm-empty">This is an auto-generated room. Messages preview mode (not saved to DB).</div>';
+                document.getElementById('m-room-input').disabled = false;
+                document.getElementById('m-room-send').disabled = false;
+                return;
+            }
+
+            const { data: msgs } = await sb.from('room_messages').select('*').eq('room_id', roomId).order('created_at');
+            const box = document.getElementById('m-room-msgs');
+            box.innerHTML = '';
+            if (!msgs || !msgs.length) {
+                box.innerHTML = '<div class="adm-empty">No messages yet. Say hello!</div>';
+            } else {
+                msgs.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-msg-bubble ' + (m.sender_id === memberCurrentUser.id ? 'mine' : 'theirs');
+                    div.textContent = m.content;
+                    box.appendChild(div);
+                });
+                box.scrollTop = box.scrollHeight;
+            }
+            document.getElementById('m-room-input').disabled = false;
+            document.getElementById('m-room-send').disabled = false;
+        }
+
+        // ---------- GALLERY ----------
+        async function loadMemberGallerySection() {
+            const { data: mine } = await sb.from('gallery_photos').select('*').eq('uploader_id', memberCurrentUser.id).order('created_at', { ascending: false });
+            const mineGrid = document.getElementById('m-gallery-mine');
+            mineGrid.innerHTML = '';
+            if (!mine || !mine.length) {
+                mineGrid.innerHTML = `<div class="adm-empty">You haven't uploaded anything yet.</div>`;
+            } else {
+                mine.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-gallery-item';
+                    div.innerHTML = `
+                        <img src="${p.image_url}" alt="">
+                        <div class="g-body">
+                            <div style="font-size:12px; color:var(--sc-text-dim);">${p.caption || 'No caption'}</div>
+                            <span class="adm-badge status-${p.status === 'approved' ? 'active' : 'suspended'}" style="margin-top:6px; display:inline-block;">${p.status}</span>
+                        </div>`;
+                    mineGrid.appendChild(div);
+                });
+            }
+
+            const { data: approved } = await sb.from('gallery_photos').select('*').eq('status', 'approved').order('created_at', { ascending: false });
+            const pubGrid = document.getElementById('m-gallery-public');
+            pubGrid.innerHTML = '';
+            if (!approved || !approved.length) {
+                pubGrid.innerHTML = '<div class="adm-empty">No approved photos yet.</div>';
+            } else {
+                approved.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-gallery-item';
+                    div.innerHTML = `<img src="${p.image_url}" alt=""><div class="g-body"><div style="font-size:12px; color:var(--sc-text-dim);">${p.caption || ''}</div></div>`;
+                    pubGrid.appendChild(div);
+                });
+            }
+        }
+
+        // ---------- ACTIVITIES ----------
+        async function loadMemberActivitiesSection() {
+            const { data: activities } = await sb.from('activities').select('*').order('activity_date', { ascending: true });
+            const onlyMine = document.getElementById('m-activities-mine-only').checked;
+            const filtered = (activities || []).filter(a => !onlyMine || a.club_id === memberProfile.club_id);
+            const body = document.getElementById('m-activities-table-body');
+            body.innerHTML = '';
+            if (!filtered.length) {
+                body.innerHTML = '<tr><td colspan="3" class="adm-empty">No activities to show.</td></tr>';
+                return;
+            }
+            filtered.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${a.title}</td><td>${a.club_id ? (clubNameForMember(a.club_id) || '—') : 'All clubs'}</td><td>${a.activity_date || '—'}</td>`;
+                body.appendChild(tr);
+            });
+        }
+
+        // ---------- ANNOUNCEMENTS ----------
+        async function loadMemberAnnouncementsSection() {
+            const { data: anns } = await sb.from('announcements').select('*').order('pinned', { ascending: false }).order('created_at', { ascending: false });
+            const relevant = (anns || []).filter(a => a.target === 'everyone' || a.club_id === memberProfile.club_id);
+            const list = document.getElementById('m-announcements-list');
+            list.innerHTML = '';
+            if (!relevant.length) {
+                list.innerHTML = '<div class="adm-empty">No announcements yet.</div>';
+                return;
+            }
+            relevant.forEach(a => {
+                const div = document.createElement('div');
+                div.className = 'adm-search-result-row';
+                div.innerHTML = `
+                    <strong>${a.title}</strong> ${a.pinned ? '<span class="adm-badge pinned">Pinned</span>' : ''}
+                    <div style="color:var(--sc-text-dim); font-size:12.5px; margin-top:4px;">${a.content || ''}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+
+        // ---------- MY TASKS (KANBAN) ----------
+        async function loadMemberKanbanSection() {
+            const { data: tasks } = await sb.from('kanban_tasks').select('*').eq('assigned_to', memberCurrentUser.id).order('created_at');
+            ['todo', 'progress', 'review', 'done'].forEach(status => {
+                document.getElementById(`m-kb-col-${status}`).innerHTML = '';
+            });
+            (tasks || []).forEach(t => {
+                const col = document.getElementById(`m-kb-col-${t.status}`);
+                if (!col) return;
+                const div = document.createElement('div');
+                div.className = 'adm-kanban-task';
+                div.draggable = true;
+                div.dataset.id = t.id;
+                div.innerHTML = `<div class="t-title">${t.title}</div><div class="t-meta"><span>${t.deadline ? 'Due ' + t.deadline : 'No deadline'}</span></div>`;
+                div.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', t.id));
+                col.appendChild(div);
+            });
+
+            document.querySelectorAll('#m-tasks .adm-kanban-col').forEach(col => {
+                col.ondragover = (e) => e.preventDefault();
+                col.ondrop = async (e) => {
+                    e.preventDefault();
+                    const id = e.dataTransfer.getData('text/plain');
+                    await sb.from('kanban_tasks').update({ status: col.dataset.status }).eq('id', id).eq('assigned_to', memberCurrentUser.id);
+                    await loadMemberKanbanSection();
+                };
+            });
+        }
+
+        // ---------- MESSAGES (with admins) ----------
+        function renderMemberAdminList() {
+            const list = document.getElementById('m-msg-admin-list');
+            list.innerHTML = '';
+            if (!memberAdminsCache.length) {
+                list.innerHTML = '<div class="adm-empty">No admins found.</div>';
+                return;
+            }
+            memberAdminsCache.forEach(a => {
+                const div = document.createElement('div');
+                div.className = 'adm-user-list-item' + (a.id === selectedMsgAdminId ? ' active' : '');
+                div.textContent = a.full_name || a.email;
+                div.onclick = () => {
+                    selectedMsgAdminId = a.id;
+                    renderMemberAdminList();
+                    loadMemberMsgThread(a.id);
+                };
+                list.appendChild(div);
+            });
+        }
+
+        async function loadMemberMsgThread(adminId) {
+            const { data: msgs } = await sb.from('direct_messages').select('*')
+                .or(`and(sender_id.eq.${memberCurrentUser.id},recipient_id.eq.${adminId}),and(sender_id.eq.${adminId},recipient_id.eq.${memberCurrentUser.id})`)
+                .order('created_at');
+
+            const box = document.getElementById('m-msg-thread-msgs');
+            box.innerHTML = '';
+            if (!msgs || !msgs.length) {
+                box.innerHTML = '<div class="adm-empty">No messages yet. Say hello!</div>';
+            } else {
+                msgs.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-msg-bubble ' + (m.sender_id === memberCurrentUser.id ? 'mine' : 'theirs');
+                    div.textContent = m.content;
+                    box.appendChild(div);
+                });
+                box.scrollTop = box.scrollHeight;
+            }
+
+            await sb.from('direct_messages').update({ read: true }).eq('recipient_id', memberCurrentUser.id).eq('sender_id', adminId).eq('read', false);
+            await loadMemberDashboardStats();
+
+            document.getElementById('m-msg-thread-input').disabled = false;
+            document.getElementById('m-msg-thread-send').disabled = false;
+        }
+
+        async function loadMemberMessagesSection() {
+            renderMemberAdminList();
+        }
+
+        // ---------- SETTINGS: notifications ----------
+        async function loadMemberSettingsNotifications() {
+            const { data: notifs } = await sb.from('notifications').select('*').eq('user_id', memberCurrentUser.id).order('created_at', { ascending: false });
+            const box = document.getElementById('m-settings-notifications');
+            box.innerHTML = '';
+            if (!notifs || !notifs.length) {
+                box.innerHTML = '<div class="adm-empty">No notifications yet.</div>';
+                return;
+            }
+            notifs.forEach(n => {
+                const div = document.createElement('div');
+                div.className = 'adm-search-result-row';
+                div.style.opacity = n.read ? '0.6' : '1';
+                div.textContent = n.content;
+                box.appendChild(div);
+            });
+        }
+
+        // ---------- SEARCH ----------
+        async function runMemberSearch(query) {
+            const q = query.trim();
+            const results = document.getElementById('m-search-results');
+            results.innerHTML = '';
+            if (!q) return;
+            const like = `%${q}%`;
+
+            const [clubs, activities, anns, rooms] = await Promise.all([
+                sb.from('clubs').select('*').ilike('name', like),
+                sb.from('activities').select('*').ilike('title', like),
+                sb.from('announcements').select('*').ilike('title', like),
+                sb.from('discussion_rooms').select('*').ilike('name', like)
+            ]);
+
+            const relevantAnns = (anns.data || []).filter(a => a.target === 'everyone' || a.club_id === memberProfile.club_id);
+
+            const groups = [
+                ['Clubs', clubs.data, c => c.name],
+                ['Activities', activities.data, a => a.title],
+                ['Announcements', relevantAnns, a => a.title],
+                ['My Discussion Rooms', rooms.data, r => r.name]
+            ];
+
+            let any = false;
+            groups.forEach(([label, data, fmt]) => {
+                if (data && data.length) {
+                    any = true;
+                    const div = document.createElement('div');
+                    div.className = 'adm-search-group';
+                    div.innerHTML = `<h4>${label} (${data.length})</h4>` +
+                        data.map(item => `<div class="adm-search-result-row">${fmt(item)}</div>`).join('');
+                    results.appendChild(div);
+                }
+            });
+            if (!any) results.innerHTML = '<div class="adm-empty">No results found.</div>';
+        }
+
+        // ---------- FORM WIRING ----------
+        function setupMemberForms() {
+            document.getElementById('m-profile-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('m-profile-name').value.trim();
+                const clubId = document.getElementById('m-profile-club').value || null;
+                
+                memberProfile.full_name = name;
+                if (memberProfile.id) { 
+                    await sb.from('profiles').update({ full_name: name }).eq('id', memberCurrentUser.id);
+                }
+                
+                await joinClub(clubId); // Propagate selections to tabs
+            };
+
+            document.getElementById('m-room-form').onsubmit = async (e) => {
+                e.preventDefault();
+                if (!selectedRoomId) return;
+                const input = document.getElementById('m-room-input');
+                if (!input.value.trim()) return;
+
+                if (selectedRoomId === 'mock-room') {
+                    const box = document.getElementById('m-room-msgs');
+                    const div = document.createElement('div');
+                    div.className = 'adm-msg-bubble mine';
+                    div.textContent = input.value.trim();
+                    box.appendChild(div);
+                    input.value = '';
+                    box.scrollTop = box.scrollHeight;
+                    return;
+                }
+
+                await sb.from('room_messages').insert({ room_id: selectedRoomId, sender_id: memberCurrentUser.id, content: input.value.trim() });
+                input.value = '';
+                await loadRoomThread(selectedRoomId);
+            };
+
+            document.getElementById('m-gallery-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const url = document.getElementById('m-gallery-url').value.trim();
+                const caption = document.getElementById('m-gallery-caption').value.trim();
+                if (!url) return;
+                await sb.from('gallery_photos').insert({ uploader_id: memberCurrentUser.id, image_url: url, caption, status: 'pending' });
+                document.getElementById('m-gallery-form').reset();
+                await loadMemberGallerySection();
+                await loadMemberDashboardStats();
+            };
+
+            document.getElementById('m-activities-mine-only').onchange = () => loadMemberActivitiesSection();
+
+            document.getElementById('m-msg-thread-form').onsubmit = async (e) => {
+                e.preventDefault();
+                if (!selectedMsgAdminId) return;
+                const input = document.getElementById('m-msg-thread-input');
+                if (!input.value.trim()) return;
+                await sb.from('direct_messages').insert({ sender_id: memberCurrentUser.id, recipient_id: selectedMsgAdminId, content: input.value.trim() });
+                input.value = '';
+                await loadMemberMsgThread(selectedMsgAdminId);
+            };
+
+            document.getElementById('m-mark-all-read').onclick = async () => {
+                await sb.from('notifications').update({ read: true }).eq('user_id', memberCurrentUser.id).eq('read', false);
+                await loadMemberSettingsNotifications();
+                await loadMemberDashboardStats();
+            };
+
+            document.getElementById('m-search-btn').onclick = () => runMemberSearch(document.getElementById('m-search-input').value);
+            document.getElementById('m-search-input').onkeydown = (e) => { if (e.key === 'Enter') runMemberSearch(e.target.value); };
+        }
+
+        function setupNavigation() {
+            const navBtns = document.querySelectorAll('.nav-btn:not(#member-admin-link)');
+            const sections = document.querySelectorAll('.page-section');
+
+            navBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    navBtns.forEach(b => b.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+
+                    btn.classList.add('active');
+                    document.getElementById(btn.dataset.target).classList.add('active');
+
+                    if (btn.dataset.target === 'm-settings') loadMemberSettingsNotifications();
+                });
+            });
+
+            document.getElementById('member-admin-link').addEventListener('click', () => {
+                cameFromLoggedInMember = true;
+                showAdminGate();
+            });
+        }
+
+        function setupThemeToggle() {
+            const toggleBtn = document.getElementById('theme-toggle');
+            toggleBtn.addEventListener('click', () => {
+                document.body.classList.toggle('dark-mode');
+            });
+        }
+
+        function setupChatbot() {
+            const toggle = document.getElementById('chatbot-toggle');
+            const win = document.getElementById('chatbot-window');
+            const form = document.getElementById('chat-form');
+            const input = document.getElementById('chat-input');
+            const messages = document.getElementById('chat-messages');
+
+            toggle.addEventListener('click', () => {
+                win.classList.toggle('hidden');
+            });
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const text = input.value.trim().toLowerCase();
+                if (!text) return;
+
+                appendMessage(input.value, 'user-msg');
+                input.value = '';
+
+                setTimeout(() => {
+                    let response = "I'm not sure. Try navigating using the sidebar.";
+                    if (text.includes('club')) {
+                        response = "Browse and join clubs from the 'Clubs' tab.";
+                    } else if (text.includes('room') || text.includes('salon') || text.includes('chat')) {
+                        response = "Chat with your club in the 'Discussion Rooms' tab. Join a club first if you don't see any rooms.";
+                    } else if (text.includes('task') || text.includes('kanban')) {
+                        response = "Your assigned tasks live in 'My Tasks'. Drag cards between columns to update their status.";
+                    } else if (text.includes('photo') || text.includes('gallery')) {
+                        response = "Upload photos in the 'Gallery' tab. An admin approves them before they go public.";
+                    } else if (text.includes('message')) {
+                        response = "Message an admin directly from the 'Messages' tab.";
+                    } else if (text.includes('theme') || text.includes('dark')) {
+                        response = "Toggle light/dark mode using the button at the bottom of the sidebar.";
+                    } else if (text.includes('hello') || text.includes('hi')) {
+                        response = "Hello! Let me know if you need help finding features.";
+                    } else if (text.includes('admin')) {
+                        response = "Admin tools live on a separate, protected screen and aren't accessible from here unless your account has admin access.";
+                    }
+                    appendMessage(response, 'bot-msg');
+                    messages.scrollTop = messages.scrollHeight;
+                }, 500);
+            });
+
+            function appendMessage(text, className) {
+                const div = document.createElement('div');
+                div.className = className;
+                div.textContent = text;
+                messages.appendChild(div);
+            }
+        }
+
+        // =====================================================================
+        // ADMIN DASHBOARD LOGIC (Supabase-backed)
+        // =====================================================================
+        let adminInitialized = false;
+        let currentAdminUser = null;
+        let allProfilesCache = [];
+        let allClubsCache = [];
+        let selectedMessageUserId = null;
+
+        async function initAdminDashboard() {
+            const { data: { user } } = await sb.auth.getUser();
+            currentAdminUser = user;
+
+            const { data: selfProfile } = await sb.from('profiles').select('email, full_name').eq('id', user.id).single();
+            document.getElementById('adm-current-email').textContent = (selfProfile && (selfProfile.email || selfProfile.full_name)) || user.email || '';
+
+            setupAdminNav();
+            await refreshAdminCaches();
+            await loadAdminDashboardStats();
+            await loadMembers();
+            await loadClubDropdowns();
+            await loadClubsTable();
+            await loadRooms();
+            await loadGallery();
+            await loadActivities();
+            await loadAnnouncements();
+            await loadKanban();
+            setupAdminForms();
+
+            if (!adminInitialized) {
+                adminInitialized = true;
+            }
+        }
+
+        function setupAdminNav() {
+            const navBtns = document.querySelectorAll('.adm-nav-btn');
+            const sections = document.querySelectorAll('.adm-section');
+            const title = document.getElementById('adm-page-title');
+
+            navBtns.forEach(btn => {
+                btn.onclick = () => {
+                    navBtns.forEach(b => b.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+                    btn.classList.add('active');
+                    const target = document.getElementById(btn.dataset.adm);
+                    target.classList.add('active');
+                    title.textContent = btn.textContent;
+                };
+            });
+
+            const quick = document.getElementById('adm-quick-search');
+            quick.oninput = () => {
+                if (quick.value.trim().length > 1) {
+                    navBtns.forEach(b => b.classList.remove('active'));
+                    sections.forEach(s => s.classList.remove('active'));
+                    document.querySelector('[data-adm="adm-search"]').classList.add('active');
+                    document.getElementById('adm-search').classList.add('active');
+                    document.getElementById('global-search-input').value = quick.value;
+                    runGlobalSearch(quick.value);
+                }
+            };
+        }
+
+        async function refreshAdminCaches() {
+            const { data: profiles } = await sb.from('profiles').select('*').order('joined_at', { ascending: false });
+            allProfilesCache = profiles || [];
+            const { data: clubs } = await sb.from('clubs').select('*').order('name');
+            allClubsCache = clubs || [];
+        }
+
+        async function loadAdminDashboardStats() {
+            const { count: memberCount } = await sb.from('profiles').select('*', { count: 'exact', head: true });
+            const { count: clubCount } = await sb.from('clubs').select('*', { count: 'exact', head: true });
+            const { count: pendingPhotos } = await sb.from('gallery_photos').select('*', { count: 'exact', head: true }).eq('status', 'pending');
+            const { count: annCount } = await sb.from('announcements').select('*', { count: 'exact', head: true });
+            const { count: roomCount } = await sb.from('discussion_rooms').select('*', { count: 'exact', head: true });
+            const { count: activityCount } = await sb.from('activities').select('*', { count: 'exact', head: true }).gte('activity_date', new Date().toISOString().slice(0,10));
+
+            document.getElementById('adm-stat-members').textContent = memberCount ?? 0;
+            document.getElementById('adm-stat-clubs').textContent = clubCount ?? 0;
+            document.getElementById('adm-stat-pending-photos').textContent = pendingPhotos ?? 0;
+            document.getElementById('adm-stat-announcements').textContent = annCount ?? 0;
+            document.getElementById('adm-stat-rooms').textContent = roomCount ?? 0;
+            document.getElementById('adm-stat-activities').textContent = activityCount ?? 0;
+        }
+
+        // ---------- MEMBERS ----------
+        function clubNameById(id) {
+            const c = allClubsCache.find(c => c.id === id);
+            return c ? c.name : '—';
+        }
+
+        function renderMembers(list) {
+            const body = document.getElementById('mem-table-body');
+            body.innerHTML = '';
+            if (!list.length) {
+                body.innerHTML = '<tr><td colspan="7" class="adm-empty">No members found.</td></tr>';
+                return;
+            }
+            list.forEach(m => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${m.full_name || '—'}</td>
+                    <td>${m.email || '—'}</td>
+                    <td>${clubNameById(m.club_id)}</td>
+                    <td>${m.joined_at ? new Date(m.joined_at).toLocaleDateString() : '—'}</td>
+                    <td><span class="adm-badge role-${m.role}">${m.role}</span></td>
+                    <td><span class="adm-badge status-${m.status}">${m.status}</span></td>
+                    <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <button class="adm-btn-sm gray" data-action="toggle-role" data-id="${m.id}">${m.role === 'admin' ? 'Make Member' : 'Make Admin'}</button>
+                        <button class="adm-btn-sm gray" data-action="toggle-status" data-id="${m.id}">${m.status === 'active' ? 'Suspend' : 'Reactivate'}</button>
+                        <button class="adm-btn-sm red" data-action="remove" data-id="${m.id}">Remove</button>
+                    </td>
+                `;
+                body.appendChild(tr);
+            });
+
+            body.querySelectorAll('button[data-action]').forEach(btn => {
+                btn.onclick = async () => {
+                    const id = btn.dataset.id;
+                    const member = allProfilesCache.find(p => p.id === id);
+                    if (!member) return;
+                    if (btn.dataset.action === 'toggle-role') {
+                        const newRole = member.role === 'admin' ? 'member' : 'admin';
+                        await sb.from('profiles').update({ role: newRole }).eq('id', id);
+                    } else if (btn.dataset.action === 'toggle-status') {
+                        const newStatus = member.status === 'active' ? 'suspended' : 'active';
+                        await sb.from('profiles').update({ status: newStatus }).eq('id', id);
+                    } else if (btn.dataset.action === 'remove') {
+                        if (!confirm('Remove this member? This deletes their profile record.')) return;
+                        await sb.from('profiles').delete().eq('id', id);
+                    }
+                    await refreshAdminCaches();
+                    await loadMembers();
+                    await loadAdminDashboardStats();
+                };
+            });
+        }
+
+        async function loadMembers() {
+            renderMembers(allProfilesCache);
+            document.getElementById('mem-search').oninput = (e) => {
+                const q = e.target.value.toLowerCase();
+                const filtered = allProfilesCache.filter(m =>
+                    (m.full_name || '').toLowerCase().includes(q) ||
+                    (m.email || '').toLowerCase().includes(q)
+                );
+                renderMembers(filtered);
+            };
+        }
+
+        // ---------- CLUBS ----------
+        async function loadClubDropdowns() {
+            const selects = ['room-club', 'activity-club', 'ann-club'];
+            selects.forEach(id => {
+                const sel = document.getElementById(id);
+                const keepFirst = id === 'ann-club';
+                sel.innerHTML = (id === 'activity-club' ? '<option value="">No specific club</option>' : '') +
+                    allClubsCache.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            });
+
+            const assignee = document.getElementById('kb-assignee');
+            assignee.innerHTML = '<option value="">Unassigned</option>' +
+                allProfilesCache.map(p => `<option value="${p.id}">${p.full_name || p.email}</option>`).join('');
+        }
+
+        async function loadClubsTable() {
+            const body = document.getElementById('club-table-body');
+            body.innerHTML = '';
+            if (!allClubsCache.length) {
+                body.innerHTML = '<tr><td colspan="4" class="adm-empty">No clubs yet.</td></tr>';
+                return;
+            }
+            allClubsCache.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${c.name}</td>
+                    <td>${c.description || '—'}</td>
+                    <td>${new Date(c.created_at).toLocaleDateString()}</td>
+                    <td><button class="adm-btn-sm red" data-id="${c.id}">Delete</button></td>
+                `;
+                body.appendChild(tr);
+            });
+            body.querySelectorAll('button[data-id]').forEach(btn => {
+                btn.onclick = async () => {
+                    if (!confirm('Delete this club? Its rooms/activities/announcements will be removed too.')) return;
+                    await sb.from('clubs').delete().eq('id', btn.dataset.id);
+                    await refreshAdminCaches();
+                    await loadClubsTable();
+                    await loadClubDropdowns();
+                    await loadRooms();
+                    await loadActivities();
+                    await loadAdminDashboardStats();
+                };
+            });
+        }
+
+        // ---------- DISCUSSION ROOMS ----------
+        async function loadRooms() {
+            const { data: rooms } = await sb.from('discussion_rooms').select('*').order('created_at');
+            const container = document.getElementById('rooms-by-club');
+            container.innerHTML = '';
+            if (!rooms || !rooms.length) {
+                container.innerHTML = '<div class="adm-empty">No discussion rooms yet.</div>';
+                return;
+            }
+            allClubsCache.forEach(club => {
+                const clubRooms = rooms.filter(r => r.club_id === club.id);
+                if (!clubRooms.length) return;
+                const div = document.createElement('div');
+                div.style.marginBottom = '16px';
+                div.innerHTML = `<h4 style="color:#8ea1ff; margin-bottom:8px;">${club.name}</h4>`;
+                clubRooms.forEach(r => {
+                    const row = document.createElement('div');
+                    row.className = 'adm-search-result-row';
+                    row.style.display = 'flex';
+                    row.style.justifyContent = 'space-between';
+                    row.innerHTML = `<span>${r.name}${r.description ? ' — ' + r.description : ''}</span>
+                        <button class="adm-btn-sm red" data-id="${r.id}">Delete</button>`;
+                    row.querySelector('button').onclick = async () => {
+                        if (!confirm('Delete this room?')) return;
+                        await sb.from('discussion_rooms').delete().eq('id', r.id);
+                        await loadRooms();
+                        await loadAdminDashboardStats();
+                    };
+                    div.appendChild(row);
+                });
+                container.appendChild(div);
+            });
+        }
+
+        // ---------- GALLERY ----------
+        async function loadGallery() {
+            const { data: pending } = await sb.from('gallery_photos').select('*').eq('status', 'pending').order('created_at', { ascending: false });
+            const { data: approved } = await sb.from('gallery_photos').select('*').eq('status', 'approved').order('created_at', { ascending: false });
+
+            const pendingGrid = document.getElementById('gallery-pending-grid');
+            pendingGrid.innerHTML = '';
+            if (!pending || !pending.length) {
+                pendingGrid.innerHTML = '<div class="adm-empty">Nothing pending approval.</div>';
+            } else {
+                pending.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-gallery-item';
+                    div.innerHTML = `
+                        <img src="${p.image_url}" alt="">
+                        <div class="g-body">
+                            <div style="font-size:12px; color:#9aa0ac;">${p.caption || 'No caption'}</div>
+                            <div class="g-actions">
+                                <button class="adm-btn-sm green" data-action="approve">Approve</button>
+                                <button class="adm-btn-sm red" data-action="reject">Reject</button>
+                            </div>
+                        </div>`;
+                    div.querySelector('[data-action="approve"]').onclick = async () => {
+                        await sb.from('gallery_photos').update({ status: 'approved' }).eq('id', p.id);
+                        await notifyUser(p.uploader_id, 'photo_approved', 'Your photo was approved and is now public.');
+                        await loadGallery();
+                        await loadAdminDashboardStats();
+                    };
+                    div.querySelector('[data-action="reject"]').onclick = async () => {
+                        await sb.from('gallery_photos').update({ status: 'rejected' }).eq('id', p.id);
+                        await notifyUser(p.uploader_id, 'photo_rejected', 'Your photo was rejected.');
+                        await loadGallery();
+                        await loadAdminDashboardStats();
+                    };
+                    pendingGrid.appendChild(div);
+                });
+            }
+
+            const approvedGrid = document.getElementById('gallery-approved-grid');
+            approvedGrid.innerHTML = '';
+            if (!approved || !approved.length) {
+                approvedGrid.innerHTML = '<div class="adm-empty">No approved photos yet.</div>';
+            } else {
+                approved.forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-gallery-item';
+                    div.innerHTML = `
+                        <img src="${p.image_url}" alt="">
+                        <div class="g-body">
+                            <div style="font-size:12px; color:#9aa0ac;">${p.caption || ''}</div>
+                            <div class="g-actions">
+                                <button class="adm-btn-sm red" data-action="delete">Delete</button>
+                            </div>
+                        </div>`;
+                    div.querySelector('[data-action="delete"]').onclick = async () => {
+                        if (!confirm('Delete this photo permanently?')) return;
+                        await sb.from('gallery_photos').delete().eq('id', p.id);
+                        await loadGallery();
+                        await loadAdminDashboardStats();
+                    };
+                    approvedGrid.appendChild(div);
+                });
+            }
+        }
+
+        // ---------- ACTIVITIES ----------
+        async function loadActivities() {
+            const { data: activities } = await sb.from('activities').select('*').order('activity_date', { ascending: true });
+            const body = document.getElementById('activity-table-body');
+            body.innerHTML = '';
+            if (!activities || !activities.length) {
+                body.innerHTML = '<tr><td colspan="4" class="adm-empty">No activities yet.</td></tr>';
+                return;
+            }
+            activities.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${a.title}</td>
+                    <td>${a.club_id ? clubNameById(a.club_id) : 'All clubs'}</td>
+                    <td>${a.activity_date || '—'}</td>
+                    <td><button class="adm-btn-sm red" data-id="${a.id}">Delete</button></td>
+                `;
+                body.appendChild(tr);
+            });
+            body.querySelectorAll('button[data-id]').forEach(btn => {
+                btn.onclick = async () => {
+                    await sb.from('activities').delete().eq('id', btn.dataset.id);
+                    await loadActivities();
+                    await loadAdminDashboardStats();
+                };
+            });
+        }
+
+        // ---------- ANNOUNCEMENTS ----------
+        async function loadAnnouncements() {
+            const { data: anns } = await sb.from('announcements').select('*').order('pinned', { ascending: false }).order('created_at', { ascending: false });
+            const list = document.getElementById('announcement-list');
+            list.innerHTML = '';
+            if (!anns || !anns.length) {
+                list.innerHTML = '<div class="adm-empty">No announcements yet.</div>';
+                return;
+            }
+            anns.forEach(a => {
+                const div = document.createElement('div');
+                div.className = 'adm-search-result-row';
+                div.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+                        <div>
+                            <strong>${a.title}</strong> ${a.pinned ? '<span class="adm-badge pinned">Pinned</span>' : ''}
+                            <div style="color:#9aa0ac; font-size:12.5px; margin-top:4px;">${a.content || ''}</div>
+                            <div style="color:#6c7280; font-size:11px; margin-top:4px;">
+                                Target: ${a.target === 'club' ? clubNameById(a.club_id) : 'Everyone'}
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; flex-shrink:0;">
+                            <button class="adm-btn-sm gray" data-action="pin">${a.pinned ? 'Unpin' : 'Pin'}</button>
+                            <button class="adm-btn-sm red" data-action="delete">Delete</button>
+                        </div>
+                    </div>
+                `;
+                div.querySelector('[data-action="pin"]').onclick = async () => {
+                    await sb.from('announcements').update({ pinned: !a.pinned }).eq('id', a.id);
+                    await loadAnnouncements();
+                };
+                div.querySelector('[data-action="delete"]').onclick = async () => {
+                    if (!confirm('Delete this announcement?')) return;
+                    await sb.from('announcements').delete().eq('id', a.id);
+                    await loadAnnouncements();
+                    await loadAdminDashboardStats();
+                };
+                list.appendChild(div);
+            });
+        }
+
+        // ---------- KANBAN ----------
+        async function loadKanban() {
+            const { data: tasks } = await sb.from('kanban_tasks').select('*').order('created_at');
+            ['todo','progress','review','done'].forEach(status => {
+                document.getElementById(`kb-col-${status}`).innerHTML = '';
+            });
+            (tasks || []).forEach(t => {
+                const col = document.getElementById(`kb-col-${t.status}`);
+                if (!col) return;
+                const div = document.createElement('div');
+                div.className = 'adm-kanban-task';
+                div.draggable = true;
+                div.dataset.id = t.id;
+                const assignee = allProfilesCache.find(p => p.id === t.assigned_to);
+                div.innerHTML = `
+                    <div class="t-title">${t.title}</div>
+                    <div class="t-meta">
+                        <span>${assignee ? (assignee.full_name || assignee.email) : 'Unassigned'}${t.deadline ? ' · ' + t.deadline : ''}</span>
+                        <span class="t-del">Delete</span>
+                    </div>
+                `;
+                div.addEventListener('dragstart', (e) => e.dataTransfer.setData('text/plain', t.id));
+                div.querySelector('.t-del').onclick = async () => {
+                    await sb.from('kanban_tasks').delete().eq('id', t.id);
+                    await loadKanban();
+                };
+                col.appendChild(div);
+            });
+
+            document.querySelectorAll('.adm-kanban-col').forEach(col => {
+                col.ondragover = (e) => e.preventDefault();
+                col.ondrop = async (e) => {
+                    e.preventDefault();
+                    const id = e.dataTransfer.getData('text/plain');
+                    await sb.from('kanban_tasks').update({ status: col.dataset.status }).eq('id', id);
+                    await loadKanban();
+                };
+            });
+        }
+
+        // ---------- NOTIFICATIONS ----------
+        async function notifyUser(userId, type, content) {
+            if (!userId) return;
+            await sb.from('notifications').insert({ user_id: userId, type, content });
+        }
+
+        // ---------- MESSAGES ----------
+        function renderUserList(filter) {
+            const list = document.getElementById('msg-user-list');
+            list.innerHTML = '';
+            const q = (filter || '').toLowerCase();
+            const filtered = allProfilesCache.filter(p =>
+                (p.full_name || '').toLowerCase().includes(q) || (p.email || '').toLowerCase().includes(q)
+            );
+            if (!filtered.length) {
+                list.innerHTML = '<div class="adm-empty">No members found.</div>';
+                return;
+            }
+            filtered.forEach(p => {
+                const div = document.createElement('div');
+                div.className = 'adm-user-list-item' + (p.id === selectedMessageUserId ? ' active' : '');
+                div.textContent = p.full_name || p.email;
+                div.onclick = () => {
+                    selectedMessageUserId = p.id;
+                    renderUserList(document.getElementById('msg-user-search').value);
+                    loadThread(p.id);
+                };
+                list.appendChild(div);
+            });
+        }
+
+        async function loadThread(userId) {
+            const { data: msgs } = await sb
+                .from('direct_messages')
+                .select('*')
+                .or(`and(sender_id.eq.${currentAdminUser.id},recipient_id.eq.${userId}),and(sender_id.eq.${userId},recipient_id.eq.${currentAdminUser.id})`)
+                .order('created_at');
+
+            const box = document.getElementById('msg-thread-msgs');
+            box.innerHTML = '';
+            if (!msgs || !msgs.length) {
+                box.innerHTML = '<div class="adm-empty">No messages yet. Say hello!</div>';
+            } else {
+                msgs.forEach(m => {
+                    const div = document.createElement('div');
+                    div.className = 'adm-msg-bubble ' + (m.sender_id === currentAdminUser.id ? 'mine' : 'theirs');
+                    div.textContent = m.content;
+                    box.appendChild(div);
+                });
+                box.scrollTop = box.scrollHeight;
+            }
+
+            document.getElementById('msg-thread-input').disabled = false;
+            document.getElementById('msg-thread-send').disabled = false;
+            document.getElementById('msg-thread-delete').disabled = false;
+        }
+
+        function setupMessaging() {
+            document.getElementById('msg-user-search').oninput = (e) => renderUserList(e.target.value);
+            renderUserList('');
+
+            document.getElementById('msg-thread-form').onsubmit = async (e) => {
+                e.preventDefault();
+                if (!selectedMessageUserId) return;
+                const input = document.getElementById('msg-thread-input');
+                if (!input.value.trim()) return;
+                await sb.from('direct_messages').insert({
+                    sender_id: currentAdminUser.id,
+                    recipient_id: selectedMessageUserId,
+                    content: input.value.trim()
+                });
+                await notifyUser(selectedMessageUserId, 'message', 'You received a new message from an admin.');
+                input.value = '';
+                await loadThread(selectedMessageUserId);
+            };
+
+            document.getElementById('msg-thread-delete').onclick = async () => {
+                if (!selectedMessageUserId) return;
+                if (!confirm('Delete this entire conversation?')) return;
+                await sb.from('direct_messages')
+                    .delete()
+                    .or(`and(sender_id.eq.${currentAdminUser.id},recipient_id.eq.${selectedMessageUserId}),and(sender_id.eq.${selectedMessageUserId},recipient_id.eq.${currentAdminUser.id})`);
+                await loadThread(selectedMessageUserId);
+            };
+        }
+
+        // ---------- GLOBAL SEARCH ----------
+        async function runGlobalSearch(query) {
+            const q = query.trim();
+            const results = document.getElementById('global-search-results');
+            results.innerHTML = '';
+            if (!q) return;
+            const like = `%${q}%`;
+
+            const [members, clubs, activities, anns, rooms] = await Promise.all([
+                sb.from('profiles').select('*').or(`full_name.ilike.${like},email.ilike.${like}`),
+                sb.from('clubs').select('*').ilike('name', like),
+                sb.from('activities').select('*').ilike('title', like),
+                sb.from('announcements').select('*').ilike('title', like),
+                sb.from('discussion_rooms').select('*').ilike('name', like)
+            ]);
+
+            const groups = [
+                ['Members', members.data, m => `${m.full_name || m.email}`],
+                ['Clubs', clubs.data, c => c.name],
+                ['Activities', activities.data, a => a.title],
+                ['Announcements', anns.data, a => a.title],
+                ['Discussion Rooms', rooms.data, r => r.name]
+            ];
+
+            let any = false;
+            groups.forEach(([label, data, fmt]) => {
+                if (data && data.length) {
+                    any = true;
+                    const div = document.createElement('div');
+                    div.className = 'adm-search-group';
+                    div.innerHTML = `<h4>${label} (${data.length})</h4>` +
+                        data.map(item => `<div class="adm-search-result-row">${fmt(item)}</div>`).join('');
+                    results.appendChild(div);
+                }
+            });
+            if (!any) results.innerHTML = '<div class="adm-empty">No results found.</div>';
+        }
+
+        // ---------- FORM WIRING ----------
+        function setupAdminForms() {
+            setupMessaging();
+
+            document.getElementById('club-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('club-name').value.trim();
+                const desc = document.getElementById('club-desc').value.trim();
+                if (!name) return;
+                await sb.from('clubs').insert({ name, description: desc });
+                document.getElementById('club-form').reset();
+                await refreshAdminCaches();
+                await loadClubsTable();
+                await loadClubDropdowns();
+                await loadAdminDashboardStats();
+            };
+
+            document.getElementById('room-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const clubId = document.getElementById('room-club').value;
+                const name = document.getElementById('room-name').value.trim();
+                const desc = document.getElementById('room-desc').value.trim();
+                if (!clubId || !name) return;
+                await sb.from('discussion_rooms').insert({ club_id: clubId, name, description: desc });
+                document.getElementById('room-form').reset();
+                await loadRooms();
+                await loadAdminDashboardStats();
+            };
+
+            document.getElementById('activity-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const title = document.getElementById('activity-title').value.trim();
+                const clubId = document.getElementById('activity-club').value || null;
+                const date = document.getElementById('activity-date').value || null;
+                const desc = document.getElementById('activity-desc').value.trim();
+                if (!title) return;
+                await sb.from('activities').insert({ title, club_id: clubId, activity_date: date, description: desc });
+                document.getElementById('activity-form').reset();
+                await loadActivities();
+                await loadAdminDashboardStats();
+            };
+
+            document.getElementById('ann-target').onchange = (e) => {
+                document.getElementById('ann-club').style.display = e.target.value === 'club' ? 'block' : 'none';
+            };
+
+            document.getElementById('announcement-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const title = document.getElementById('ann-title').value.trim();
+                const content = document.getElementById('ann-content').value.trim();
+                const target = document.getElementById('ann-target').value;
+                const clubId = target === 'club' ? document.getElementById('ann-club').value : null;
+                const pinned = document.getElementById('ann-pinned').checked;
+                if (!title) return;
+                await sb.from('announcements').insert({
+                    title, content, target, club_id: clubId, pinned, created_by: currentAdminUser.id
+                });
+                document.getElementById('announcement-form').reset();
+                document.getElementById('ann-club').style.display = 'none';
+                await loadAnnouncements();
+                await loadAdminDashboardStats();
+            };
+
+            document.getElementById('kanban-form').onsubmit = async (e) => {
+                e.preventDefault();
+                const title = document.getElementById('kb-title').value.trim();
+                const assignee = document.getElementById('kb-assignee').value || null;
+                const deadline = document.getElementById('kb-deadline').value || null;
+                if (!title) return;
+                await sb.from('kanban_tasks').insert({ title, assigned_to: assignee, deadline, status: 'todo' });
+                if (assignee) {
+                    await notifyUser(assignee, 'task_assigned', `You were assigned a new task: ${title}`);
+                }
+                document.getElementById('kanban-form').reset();
+                await loadKanban();
+            };
+
+            document.getElementById('global-search-btn').onclick = () => {
+                runGlobalSearch(document.getElementById('global-search-input').value);
+            };
+            document.getElementById('global-search-input').onkeydown = (e) => {
+                if (e.key === 'Enter') runGlobalSearch(e.target.value);
+            };
+        }
+    </script>
+</body>
+</html>
