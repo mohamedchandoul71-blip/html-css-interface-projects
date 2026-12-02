@@ -1,29 +1,35 @@
-# Complexe Pilote
+# Complexe Pilote Dashboard
 
-A browser-based dashboard interface titled **Complexe Pilote**, built as a front-end web project. The current repository contains the main application in a single HTML file.
+A single-page web dashboard interface for a project/community platform. The repository contains the front-end implementation in `index.html`.
 
-## Preview
+## Overview
 
-Open `index.html` in a modern browser to inspect the interface. The page loads Supabase's JavaScript client from a CDN and uses Google Fonts.
+The interface is built with HTML, CSS, and JavaScript. The page includes dashboard-style sections and interactive forms for managing platform content such as rooms, activities, announcements, and Kanban tasks. It uses the Supabase JavaScript client for backend data operations.
 
-## Technologies visible in the project
+## Technologies
 
 - HTML5
 - CSS3
-- JavaScript
+- Vanilla JavaScript
 - Supabase JavaScript client
-- Google Fonts (Space Grotesk, Inter and JetBrains Mono)
+- Google Fonts: Space Grotesk, Inter, and JetBrains Mono
 
-## Interface notes
+## Run locally
 
-The source includes a reusable visual design system, light and dark theme variables, responsive interaction styling, and dashboard-oriented layout components.
+1. Clone the repository.
+2. Open `index.html` in a browser for a static front-end inspection.
+3. To use the data-backed features, configure a Supabase project and the appropriate client-side project URL and publishable/anonymous key in the application.
 
-## Setup
+**Security:** Never put a Supabase service-role key, database password, or other privileged secret in browser code or commit it to this repository. Use Supabase Row Level Security and least-privilege policies for data access.
 
-1. Clone or download this repository.
-2. Open `index.html` in a modern browser.
-3. If the application relies on a Supabase project, configure its required project URL and public client key in the source according to your own Supabase project settings. Never commit service-role keys or other private credentials.
+## Configuration and deployment
+
+This repository currently contains a single HTML file. A separate backend deployment guide, database schema/migrations, and public demo URL have not been added, so those details should be documented once the project’s actual Supabase setup and deployment are confirmed.
 
 ## Project status
 
-This repository currently contains a single-page HTML application. Backend configuration, deployment instructions and a live demo link can be added when those details are available.
+Front-end dashboard implementation. Backend-dependent interactions require valid Supabase configuration and database tables/policies matching the operations in the source.
+
+## Author
+
+**Mohamed Chandoul** · [GitHub](https://github.com/mohamedchandoul71-blip) · [LinkedIn](https://www.linkedin.com/in/mohamed-chandoul-1a3a5832a/)
